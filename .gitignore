@@ -1,0 +1,23 @@
+# Build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+
+# Generated at build time by tools/build_assets.py (not committed)
+android/app/src/main/res/mipmap-mdpi/
+android/app/src/main/res/mipmap-hdpi/
+android/app/src/main/res/mipmap-xhdpi/
+android/app/src/main/res/mipmap-xxhdpi/
+android/app/src/main/res/mipmap-xxxhdpi/
+.asset_tmp/
+
+# Gradle / IDE / OS
+*.iml
+.idea/
+.gradle/
+*.keystore
+*.jks
+.DS_Store
+Thumbs.db
