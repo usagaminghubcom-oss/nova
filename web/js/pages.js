@@ -31,7 +31,7 @@
     }
     app.innerHTML =
       '<header class="topbar">' +
-      '<img class="topbar-logo" src="img/logo.jpg" alt="Nova">' +
+      '<img class="topbar-logo" src="img/logo.svg" alt="Nova">' +
       '<div class="topbar-actions">' +
       '<button class="icon-btn" data-nav="#/camera">' + I.plus + '</button>' +
       '<button class="icon-btn" data-nav="#/settings">' + I.menu + '</button>' +
@@ -125,7 +125,7 @@
       '</header>' +
       '<main class="screen">' +
       '<div class="set-head">' +
-      '<img class="set-logo" src="img/logo.jpg" alt="Nova">' +
+      '<img class="set-logo" src="img/logo.svg" alt="Nova">' +
       '<div><div class="set-app">Nova <span class="badge">✓</span></div><div class="set-ver">' + esc(t('version')) + ' 1.0</div></div>' +
       '</div>' +
       '<div class="set-title">' + esc(t('yourAccount')) + '</div>' +
@@ -260,7 +260,7 @@
     var body = lang === 'mr' ? TR.aboutBody : TR.aboutBodyEn;
     app.innerHTML =
       subBar(t('aboutTitle'), '#/settings') +
-      '<main class="screen"><div style="text-align:center;padding:26px 20px 8px"><img src="img/logo.jpg" alt="Nova" style="width:150px;border-radius:10px"></div>' +
+      '<main class="screen"><div style="text-align:center;padding:26px 20px 8px"><img src="img/logo.svg" alt="Nova" style="width:150px;border-radius:10px"></div>' +
       '<div class="help-box" style="text-align:center">' +
       body.map(function (p, i) { return '<p' + (i === 0 ? ' style="font-weight:700"' : '') + '>' + esc(p) + '</p>'; }).join('') +
       '</div></main>';

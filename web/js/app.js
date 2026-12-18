@@ -593,7 +593,7 @@
     app.innerHTML =
       '<div class="auth">' +
       '<button class="lang-pill" id="lang-toggle">' + (lang === 'mr' ? 'भाषा: मराठी' : 'Language: English') + '</button>' +
-      '<img class="auth-logo" src="img/logo.jpg" alt="Nova">' +
+      '<img class="auth-logo" src="img/logo.svg" alt="Nova">' +
       '<p class="auth-tagline">' + esc(t('tagline')) + '</p>' +
       '<form id="login-form" autocomplete="off">' +
       '<div class="field"><div class="input-wrap"><input class="input" id="login-user" placeholder="' + esc(t('username')) + '" autocapitalize="none" spellcheck="false"></div></div>' +
@@ -768,7 +768,7 @@
 
     app.innerHTML =
       '<header class="topbar">' +
-      '<img class="topbar-logo" src="img/logo.jpg" alt="Nova">' +
+      '<img class="topbar-logo" src="img/logo.svg" alt="Nova">' +
       '<div class="topbar-actions">' +
       '<button class="icon-btn" data-nav="#/chat" title="' + esc(t('messages')) + '">' + I.chat + '</button>' +
       '<button class="icon-btn" data-nav="#/camera" title="' + esc(t('camera')) + '">' + I.plus + '</button>' +

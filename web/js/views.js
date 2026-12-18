@@ -21,7 +21,7 @@
         var name = typeof dname === 'string' ? dname : L(dname);
         var on = follow.indexOf(r.user) >= 0;
         return '<div class="reel">' + media +
-          '<div class="reel-top"><img src="img/logo.jpg" alt="" style="border-radius:6px">' + esc(t('reels')) + '</div>' +
+          '<div class="reel-top"><img src="img/logo.svg" alt="" style="border-radius:6px">' + esc(t('reels')) + '</div>' +
           '<div class="reel-side">' +
           '<button class="reel-act ' + (liked ? 'liked' : '') + '" data-like="' + r.id + '" data-base="' + (r.likes || 0) + '">' + I.heart + '<span class="like-count">' + fmt(likeCount) + '</span></button>' +
           '<button class="reel-act" data-comment="' + r.id + '">' + I.chat + '<span>' + fmt(commentCount) + '</span></button>' +
