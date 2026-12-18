@@ -59,7 +59,9 @@
     arrowUpRight: svg('<path d="M7 17 17 7"/><path d="M8 7h9v9"/>'),
     send: svg('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>'),
     moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
-    upload: svg('<path d="M12 21V9"/><path d="m7 13 5-5 5 5"/><path d="M4 3h16"/>')
+    upload: svg('<path d="M12 21V9"/><path d="m7 13 5-5 5 5"/><path d="M4 3h16"/>'),
+    more: svg('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>'),
+    reply: svg('<path d="M9 17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="m13 14 4 4-4 4"/>')
   };
 
   // ---------------- helpers ----------------
@@ -108,55 +110,267 @@
     var mine = userPosts().map(function (p) {
       return {
         id: p.id, user: p.username, username: p.username, mediaKey: p.mediaKey, kind: p.kind,
-        caption: p.caption || '', likes: p.likes || 0, comments: p.comments || 0, ts: p.ts || 0, isUser: true
+        caption: p.caption || '', ts: p.ts || 0, isUser: true
       };
     });
     return mine.slice().reverse();
   }
-  function allReels() {
-    var list = [];
-    userReels().forEach(function (r) {
-      list.push({
-        id: r.id, user: r.username, username: r.username, displayName: r.username, mediaKey: r.mediaKey,
-        kind: 'video', caption: r.caption || '', audio: { mr: 'ओरिजिनल ऑडिओ', en: 'Original audio' },
-        likes: r.likes || 0, comments: r.comments || 0, ts: r.ts || 0
-      });
-    });
-    userPosts().forEach(function (p) {
-      if (p.kind === 'video') {
-        list.push({
-          id: p.id, user: p.username, username: p.username, displayName: p.username, mediaKey: p.mediaKey,
-          kind: 'video', caption: p.caption || '', audio: { mr: 'ओरिजिनल ऑडिओ', en: 'Original audio' },
-          likes: p.likes || 0, comments: p.comments || 0, ts: p.ts || 0
-        });
-      }
-    });
-    list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
-    return list;
-  }
-  function allFeed() {
+
+  function rawFeedItems() {
     var items = [];
     userPosts().forEach(function (p) {
       items.push({
         id: p.id, user: p.username, username: p.username, mediaKey: p.mediaKey, kind: p.kind,
-        caption: p.caption || '', likes: p.likes || 0, comments: p.comments || 0, ts: p.ts || 0, isReel: false
+        caption: p.caption || '', ts: p.ts || 0, isReel: false,
+        tags: p.tags || [], visibility: p.visibility || 'public', views: (p.views || []).length
       });
     });
     userReels().forEach(function (r) {
       items.push({
         id: r.id, user: r.username, username: r.username, mediaKey: r.mediaKey, kind: 'video',
-        caption: r.caption || '', likes: r.likes || 0, comments: r.comments || 0, ts: r.ts || 0, isReel: true
+        caption: r.caption || '', ts: r.ts || 0, isReel: true,
+        tags: r.tags || [], visibility: r.visibility || 'public', views: (r.views || []).length
       });
     });
     items.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
     return items;
   }
-  function userContent(username) {
-    return allFeed().filter(function (it) { return it.username === username; });
+  function allReels() {
+    return rawFeedItems().filter(function (it) { return it.kind === 'video' && !hiddenForMe(it.username) && hiddenPostIds().indexOf(it.id) < 0 && canSeeItem(it, meName()); }).map(function (it) {
+      return {
+        id: it.id, user: it.username, username: it.username, displayName: it.username, mediaKey: it.mediaKey,
+        kind: 'video', caption: it.caption, audio: { mr: 'ओरिजिनल ऑडिओ', en: 'Original audio' }, ts: it.ts,
+        tags: it.tags || [], visibility: it.visibility || 'public', views: it.views || 0
+      };
+    });
   }
-  function followingSet() { return LS.get('following', []); }
+  function allFeed() {
+    var viewer = meName();
+    var hidden = hiddenPostIds();
+    return rawFeedItems().filter(function (it) { return !hiddenForMe(it.username) && hidden.indexOf(it.id) < 0 && canSeeItem(it, viewer); });
+  }
+  function userContent(username) {
+    var viewer = meName();
+    return rawFeedItems().filter(function (it) { return it.username === username && canSeeItem(it, viewer); });
+  }
+  function canSeeItem(it, viewer) {
+    if (!viewer) return false;
+    if (it.username === viewer) return true;
+    var vis = it.visibility || 'public';
+    if (vis === 'public') return true;
+    if (vis === 'followers') return followingOf(it.username).indexOf(viewer) >= 0;
+    return false;
+  }
+  function viewsOf(id) {
+    var all = userPosts().concat(userReels());
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return (all[i].views || []).length;
+    return 0;
+  }
+  function recordView(id) {
+    var me = meName();
+    if (!me || !id) return;
+    ['posts', 'reels'].forEach(function (key) {
+      var arr = LS.get(key, []);
+      var hit = false;
+      arr.forEach(function (x) {
+        if (x.id === id) {
+          hit = true;
+          x.views = x.views || [];
+          if (x.views.indexOf(me) < 0) x.views.push(me);
+        }
+      });
+      if (hit) LS.set(key, arr);
+    });
+  }
+
+  // ---------------- social graph, likes, saves, chat, notifications ----------------
+  function meName() { var m = cu(); return m ? m.username : ''; }
+  function followsMap() { return LS.get('follows', {}); }
+  function followingOf(u) { var m = followsMap(); return (m[u] || []).slice(); }
+  function followersOf(u) {
+    var m = followsMap(), out = [];
+    Object.keys(m).forEach(function (k) { if (k !== u && (m[k] || []).indexOf(u) >= 0) out.push(k); });
+    return out;
+  }
+  function setFollowingOf(u, arr) { var m = followsMap(); m[u] = arr; LS.set('follows', m); }
+  function followingSet() { return followingOf(meName()); }
+  function blockedList(u) { var b = LS.get('blocked', {}); return b[u || meName()] || []; }
+  function mutedList(u) { var b = LS.get('muted', {}); return b[u || meName()] || []; }
+  function isBlockedByMe(u) { return blockedList().indexOf(u) >= 0; }
+  function isMutedByMe(u) { return mutedList().indexOf(u) >= 0; }
+  function hiddenForMe(u) { return isBlockedByMe(u) || isMutedByMe(u); }
+  function hiddenPostIds() { return LS.get('hiddenPosts', {})[meName()] || []; }
+  function hidePostForMe(id) {
+    var m = LS.get('hiddenPosts', {}); var arr = (m[meName()] || []).slice();
+    if (arr.indexOf(id) < 0) arr.push(id);
+    m[meName()] = arr; LS.set('hiddenPosts', m);
+  }
+  function reportPostByMe(id) {
+    var arr = LS.get('reports', []);
+    arr.push({ id: id, by: meName(), ts: Date.now() });
+    LS.set('reports', arr);
+  }
+  function toggleInList(key, me, u) {
+    var all = LS.get(key, {}); var arr = (all[me] || []).slice(); var i = arr.indexOf(u);
+    var on;
+    if (i >= 0) { arr.splice(i, 1); on = false; } else { arr.push(u); on = true; }
+    all[me] = arr; LS.set(key, all); return on;
+  }
+
+  function likesFor(id) { var m = LS.get('likesBy', {}); return m[id] || []; }
+  function likedByMe(id) { return likesFor(id).indexOf(meName()) >= 0; }
+  function commentsFor(id) { return LS.get('comments', {})[id] || []; }
+  function itemOwner(id) {
+    var ps = userPosts();
+    for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i].username;
+    var rs = userReels();
+    for (var j = 0; j < rs.length; j++) if (rs[j].id === id) return rs[j].username;
+    var tx = userTexts();
+    for (var k = 0; k < tx.length; k++) if (tx[k].id === id) return tx[k].username;
+    return '';
+  }
+  function toggleLikeBy(id) {
+    var m = LS.get('likesBy', {}); var arr = (m[id] || []).slice();
+    var me = meName(); var i = arr.indexOf(me); var added = i < 0;
+    if (added) arr.push(me); else arr.splice(i, 1);
+    m[id] = arr; LS.set('likesBy', m);
+    if (added) {
+      var owner = itemOwner(id);
+      if (owner && owner !== me) notify(owner, 'like', me, { postId: id });
+    }
+    return added;
+  }
+
+  function savedMap() { return LS.get('saved', {}); }
+  function savedSet(u) { return savedMap()[u || meName()] || []; }
+  function isSaved(id) { return savedSet().indexOf(id) >= 0; }
+  function toggleSaved(id) {
+    var m = savedMap(); var me = meName(); var arr = (m[me] || []).slice(); var i = arr.indexOf(id);
+    var on;
+    if (i >= 0) { arr.splice(i, 1); on = false; } else { arr.unshift(id); on = true; }
+    m[me] = arr; LS.set('saved', m); return on;
+  }
+
+  // ---------------- text posts ----------------
+  function userTexts() { return LS.get('texts', []); }
+  function allTexts() {
+    return userTexts().slice().filter(function (x) { return !hiddenForMe(x.username); })
+      .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  }
+  function textById(id) {
+    var tx = userTexts();
+    for (var i = 0; i < tx.length; i++) if (tx[i].id === id) return tx[i];
+    return null;
+  }
+  function textReplies(id) { return (LS.get('textReplies', {})[id]) || []; }
+  function addTextReply(id, user, text) {
+    var all = LS.get('textReplies', {}); all[id] = all[id] || [];
+    all[id].push({ user: user, text: text, ts: Date.now() }); LS.set('textReplies', all);
+  }
+
+  // ---------------- messages data ----------------
+  function chatKey(a, b) { return [a, b].sort().join('|'); }
+  function chatMsgs(a, b) { return (LS.get('msgs', {})[chatKey(a, b)]) || []; }
+  function pushMsg(from, to, text, mediaKey) {
+    var m = LS.get('msgs', {}); var k = chatKey(from, to);
+    m[k] = m[k] || [];
+    m[k].push({ from: from, to: to, text: text, mediaKey: mediaKey || '', ts: Date.now(), read: false });
+    LS.set('msgs', m);
+  }
+  function chatPartners(u) {
+    var m = LS.get('msgs', {}), set = {};
+    Object.keys(m).forEach(function (k) {
+      if (!m[k] || !m[k].length) return;
+      var parts = k.split('|');
+      if (parts[0] === u && parts[1]) set[parts[1]] = true;
+      else if (parts[1] === u && parts[0]) set[parts[0]] = true;
+    });
+    return Object.keys(set);
+  }
+  function unreadFrom(u, other) {
+    return chatMsgs(u, other).filter(function (m) { return m.to === u && !m.read; }).length;
+  }
+  function unreadTotal(u) {
+    var total = 0;
+    chatPartners(u).forEach(function (o) { total += unreadFrom(u, o); });
+    return total;
+  }
+  function markRead(u, other) {
+    var all = LS.get('msgs', {}); var k = chatKey(u, other);
+    (all[k] || []).forEach(function (m) { if (m.to === u) m.read = true; });
+    LS.set('msgs', all);
+  }
+
+  // ---------------- notifications ----------------
+  function notifPrefs(u) {
+    var all = LS.get('notifPrefs', {});
+    return all[u] || { likes: true, comments: true, follows: true, messages: true };
+  }
+  function notify(target, type, from, extra) {
+    if (!target || target === from) return;
+    var prefKey = type === 'follow' ? 'follows' : (type === 'comment' || type === 'reply' ? 'comments' : (type === 'like' ? 'likes' : 'messages'));
+    if (notifPrefs(target)[prefKey] === false) return;
+    var all = LS.get('notifs', {}); var list = all[target] || [];
+    list.unshift({
+      id: 'n' + Date.now() + Math.floor(Math.random() * 1000),
+      type: type, from: from, text: (extra && extra.text) || '',
+      postId: (extra && extra.postId) || '', ts: Date.now(), read: false
+    });
+    if (list.length > 80) list.length = 80;
+    all[target] = list; LS.set('notifs', all);
+  }
+  function myNotifs() { return LS.get('notifs', {})[meName()] || []; }
+  function unreadNotifs() { return myNotifs().filter(function (n) { return !n.read; }).length; }
+
+  // ---------------- hashtags & text helpers ----------------
+  function hashtagsOf(text) {
+    var s = String(text || ''), out = [], seen = {}, re = /#([^\s#.,!?;:()"'<>]+)/g, m;
+    while ((m = re.exec(s))) {
+      var tag = m[1].toLowerCase();
+      if (tag && !seen[tag]) { seen[tag] = true; out.push(tag); }
+    }
+    return out;
+  }
+  function linkify(text) {
+    var s = String(text || '');
+    var parts = s.split(/((?:^|\s)#[^\s#.,!?;:()"'<>]+)/);
+    return parts.map(function (p) {
+      var m = /^(\s?)#([^\s#.,!?;:()"'<>]+)$/.exec(p);
+      if (m) return esc(m[1]) + '<button class="hashtag" data-hashtag="' + esc(m[2].toLowerCase()) + '">#' + esc(m[2]) + '</button>';
+      return esc(p);
+    }).join('');
+  }
+  function fmtShortTime(ts) {
+    var d = new Date(ts || Date.now()), now = new Date();
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    if (d.toDateString() === now.toDateString()) return p2(d.getHours()) + ':' + p2(d.getMinutes());
+    return p2(d.getDate()) + '/' + p2(d.getMonth() + 1);
+  }
+  function initial(name) {
+    return esc(String(name || '?').trim().charAt(0).toUpperCase());
+  }
+
+  function migrateData() {
+    var s = session();
+    if (!s) return;
+    var old = LS.get('following', null);
+    if (old && old.length) {
+      var cur = followingOf(s.username);
+      old.forEach(function (u) { if (cur.indexOf(u) < 0) cur.push(u); });
+      setFollowingOf(s.username, cur);
+    }
+    if (old != null) LS.del('following');
+    var on = LS.get('notif', null);
+    if (on && typeof on.likes === 'boolean') {
+      var all = LS.get('notifPrefs', {}); all[s.username] = on; LS.set('notifPrefs', all);
+      LS.del('notif');
+    }
+  }
+
+  var searchQuery = '';
 
   function personInfo(username) {
+    if (username === 'nova') return { username: 'nova', name: 'Nova', img: null, bot: true };
     var us = users();
     if (us[username]) return { username: username, name: us[username].name || username, img: us[username].img || null };
     return { username: username, name: username, img: null };
@@ -266,15 +480,30 @@
   }
 
   // ---------------- theme & language ----------------
+  var tsize = LS.get('tsize', 'md');
+  if (tsize !== 'sm' && tsize !== 'md' && tsize !== 'lg') tsize = 'md';
+  var accent = LS.get('accent', 'pink');
+  var ACCENTS = ['pink', 'purple', 'blue', 'green', 'orange'];
+  if (ACCENTS.indexOf(accent) < 0) accent = 'pink';
   function applyTheme() {
     var eff = theme;
     if (theme === 'system') {
       eff = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     }
     document.documentElement.setAttribute('data-theme', eff);
+    document.documentElement.setAttribute('data-tsize', tsize);
+    document.documentElement.setAttribute('data-accent', accent);
     if (document.body) document.body.classList.toggle('dark-body', eff === 'dark');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', eff === 'dark' ? '#0f0f14' : '#ffffff');
+  }
+  function setTsize(v) {
+    if (v !== 'sm' && v !== 'md' && v !== 'lg') return;
+    tsize = v; LS.set('tsize', v); applyTheme();
+  }
+  function setAccent(v) {
+    if (ACCENTS.indexOf(v) < 0) return;
+    accent = v; LS.set('accent', v); applyTheme();
   }
   function toggleLang() {
     lang = lang === 'mr' ? 'en' : 'mr';
@@ -301,7 +530,7 @@
       '<h3>' + esc(text) + '</h3>' +
       '<div class="create-actions">' +
       '<button class="btn-outline" id="cf-no">' + esc(t('no')) + '</button>' +
-      '<button class="btn-grad" id="cf-yes">' + esc(yesLabel) + '</button>' +
+      '<button class="btn-grad" id="cf-yes">' + esc(t(yesLabel)) + '</button>' +
       '</div>'
     );
     $('#cf-no').addEventListener('click', closeSheet);
@@ -326,18 +555,163 @@
 
   // ---------------- shared UI pieces ----------------
   function bottomNav(active) {
-    function item(route, icon, label, key) {
+    function item(route, icon, label, key, badge) {
       return '<button class="bn-item ' + (active === key ? 'active' : '') + '" data-nav="' + route + '">' +
-        icon + (label ? '<span class="bn-label">' + label + '</span>' : '') + '</button>';
+        icon + (badge ? '<span class="bn-badge">' + (badge > 9 ? '9+' : badge) + '</span>' : '') +
+        (label ? '<span class="bn-label">' + label + '</span>' : '') + '</button>';
     }
     return '<nav class="bottom-nav">' +
       item('#/home', I.home, t('home'), 'home') +
       item('#/search', I.search, t('search'), 'search') +
-      '<button class="bn-item" data-nav="#/camera"><span class="bn-plus">' + I.plus + '</span></button>' +
+      '<button class="bn-item" data-plus="1"><span class="bn-plus">' + I.plus + '</span></button>' +
       item('#/reels', I.reels, t('reels'), 'reels') +
-      item('#/chat', I.chat, t('chat'), 'chat') +
       item('#/profile', I.profile, t('profile'), 'profile') +
       '</nav>';
+  }
+
+  // ---------------- create sheet (+) ----------------
+  function pickMedia(accept, mode) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = accept;
+    inp.style.display = 'none';
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      try { inp.remove(); } catch (e) {}
+      if (f) acceptPickedFile(f, mode);
+    });
+    document.body.appendChild(inp);
+    inp.click();
+  }
+  function openPlusSheet() {
+    function opt(kind, icon, label, sub) {
+      return '<button class="plus-opt" data-plus-opt="' + kind + '">' +
+        '<span class="set-ico" style="background:var(--accent2)">' + icon + '</span>' +
+        '<span class="set-txt"><span class="set-name">' + esc(label) + '</span><span class="set-sub">' + esc(sub) + '</span></span>' +
+        '<span class="set-right">' + I.chevron + '</span></button>';
+    }
+    openSheet(
+      '<div class="sheet-handle"></div><h3>' + esc(t('chooseCreate')) + '</h3>' +
+      '<div class="plus-opts">' +
+      opt('post', I.image, t('post'), t('postOptionSub')) +
+      opt('story', I.sparkle, t('story'), t('storyOptionSub')) +
+      opt('reel', I.reels, t('reel'), t('reelOptionSub')) +
+      opt('live', I.play, t('live'), t('liveOptionSub')) +
+      opt('video', I.upload, t('videoUpload'), t('videoOptionSub')) +
+      opt('poem', I.edit, t('poem'), t('poemSub')) +
+      '</div>'
+    );
+    $$('.plus-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-plus-opt');
+        closeSheet();
+        if (k === 'live') { go('#/live'); return; }
+        if (k === 'poem') { go('#/poem'); return; }
+        if (k === 'post') pickMedia('image/*,video/*', 'post');
+        else if (k === 'story') pickMedia('image/*,video/*', 'story');
+        else if (k === 'reel') pickMedia('video/*', 'reel');
+        else pickMedia('video/*', 'post');
+      });
+    });
+  }
+
+  // ---------------- poem ----------------
+  function renderPoem() {
+    var me = cu();
+    if (!me) { go('#/login'); return; }
+    var app = $('#app');
+    app.innerHTML =
+      subBar(t('poem'), '#/home') +
+      '<main class="screen"><div style="padding:14px 16px 24px">' +
+      '<div class="field"><input class="input" id="poem-title" placeholder="' + esc(t('poemTitlePh')) + '"></div>' +
+      '<div class="field"><textarea class="input" id="poem-text" rows="8" placeholder="' + esc(t('poemPlaceholder')) + '"></textarea></div>' +
+      '<div class="err" id="poem-err"></div>' +
+      '<div class="create-actions">' +
+      '<button class="btn-outline" id="poem-recite">' + esc(t('poemRecite')) + '</button>' +
+      '<button class="btn-grad" id="poem-post">' + esc(t('poemPost')) + '</button>' +
+      '</div></div></main>';
+    var speaking = false;
+    $('#poem-recite').addEventListener('click', function () {
+      var txt = (($('#poem-title').value || '').trim() + '\n' + ($('#poem-text').value || '').trim()).trim();
+      if (!txt) { toast(t('poemEmpty')); return; }
+      if (typeof window.speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') { toast(t('poemNoVoice')); return; }
+      if (speaking) { try { window.speechSynthesis.cancel(); } catch (e) {} speaking = false; return; }
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(txt);
+        u.lang = lang === 'mr' ? 'mr-IN' : 'en-IN';
+        u.onend = function () { speaking = false; };
+        speaking = true;
+        window.speechSynthesis.speak(u);
+      } catch (e) { speaking = false; toast(t('poemNoVoice')); }
+    });
+    $('#poem-post').addEventListener('click', function () {
+      var title = ($('#poem-title').value || '').trim();
+      var body = ($('#poem-text').value || '').trim();
+      if (!body) { $('#poem-err').textContent = t('poemEmpty'); return; }
+      var full = (title ? title + '\n' : '') + body + '\n— ' + t('poem') + ' #कविता';
+      var tx = userTexts();
+      tx.push({ id: 'tx' + Date.now(), username: me.username, text: full, ts: Date.now() });
+      LS.set('texts', tx);
+      toast(t('poemPosted'));
+      go('#/texts');
+    });
+  }
+
+  // ---------------- post 3-dot menu ----------------
+  function postShareLink(id) {
+    var base = (location.origin || '') + (location.pathname || '');
+    if (!base || base === 'null') base = 'https://usagaminghubcom-oss.github.io/nova/';
+    if (base.charAt(base.length - 1) !== '/') base += '/';
+    return base + '#/post/' + encodeURIComponent(id);
+  }
+  function openPostMenu(id) {
+    openSheet(
+      '<div class="sheet-handle"></div>' +
+      '<div class="menu-list">' +
+      '<button class="menu-row" id="pm-report">' + I.shield + '<span>' + esc(t('reportPost')) + '</span></button>' +
+      '<button class="menu-row" id="pm-hide">' + I.eyeOff + '<span>' + esc(t('hidePost')) + '</span></button>' +
+      '<button class="menu-row" id="pm-copy">' + I.copy + '<span>' + esc(t('copyLink')) + '</span></button>' +
+      '</div>'
+    );
+    $('#pm-report').addEventListener('click', function () {
+      reportPostByMe(id); closeSheet(); toast(t('reportedToast'));
+    });
+    $('#pm-hide').addEventListener('click', function () {
+      hidePostForMe(id); closeSheet(); toast(t('hiddenToast')); render();
+    });
+    $('#pm-copy').addEventListener('click', function () {
+      copyText(postShareLink(id)); closeSheet(); toast(t('copied'));
+    });
+  }
+
+  // ---------------- splash & welcome ----------------
+  function showSplash() {
+    var app = $('#app');
+    if (!app) return;
+    app.innerHTML =
+      '<div class="splash" id="splash">' +
+      '<img class="splash-logo" src="img/logo.svg" alt="Nova">' +
+      '<div class="splash-name">Nova</div>' +
+      '<div class="splash-bar"><span></span></div>' +
+      '<div class="splash-load">' + esc(t('splashLoading')) + '</div>' +
+      '</div>';
+  }
+  function renderWelcome() {
+    var app = $('#app');
+    app.innerHTML =
+      '<div class="welcome">' +
+      '<button class="lang-pill" id="welcome-lang">' + (lang === 'mr' ? 'भाषा: मराठी' : 'Language: English') + '</button>' +
+      '<img class="welcome-logo" src="img/logo.svg" alt="Nova">' +
+      '<h1 class="welcome-title">' + esc(t('welcomeTitle')) + '</h1>' +
+      '<p class="welcome-sub">' + esc(t('tagline')) + '</p>' +
+      '<div class="welcome-actions">' +
+      '<button class="btn-grad" data-nav="#/signup">' + esc(t('createAccount')) + '</button>' +
+      '<button class="btn-outline" data-nav="#/login">' + esc(t('loginNow')) + '</button>' +
+      '</div>' +
+      '</div>';
+    var lb = $('#welcome-lang');
+    if (lb) lb.addEventListener('click', toggleLang);
   }
   function subBar(title, backHash) {
     return '<header class="subbar"><button class="icon-btn" data-nav="' + (backHash || '#/home') + '">' + I.back + '</button><h2>' + esc(title) + '</h2></header>';
@@ -359,406 +733,42 @@
       media = '<span class="post-ph">' + I.image + '</span>';
     }
     var name = '@' + (p.username || p.user || '');
+    var views = p.views != null ? p.views : viewsOf(p.id);
     return '<button class="post-card" data-post="' + p.id + '">' + media +
       '<span class="post-grad"></span>' +
       '<span class="post-meta"><span class="post-user">' + esc(name) + '</span>' +
-      '<span class="post-likes">' + I.heart + fmt(p.likes) + '</span></span></button>';
+      '<span class="post-likes">' + I.heart + fmt(likesFor(p.id).length) + ' ' + I.eye + fmt(views) + '</span></span></button>';
   }
 
-  // ---------------- auth pages ----------------
-  var pendingSignup = null;
-
-  function renderLogin() {
-    var app = $('#app');
-    app.innerHTML =
-      '<div class="auth">' +
-      '<button class="lang-pill" id="lang-toggle">' + (lang === 'mr' ? 'भाषा: मराठी' : 'Language: English') + '</button>' +
-      '<img class="auth-logo" src="img/logo.svg" alt="Nova">' +
-      '<p class="auth-tagline">' + esc(t('tagline')) + '</p>' +
-      '<form id="login-form" autocomplete="off">' +
-      '<div class="field"><div class="input-wrap"><input class="input" id="login-user" placeholder="' + esc(t('username')) + '" autocapitalize="none" spellcheck="false"></div></div>' +
-      '<div class="field"><div class="input-wrap"><input class="input" id="login-pass" type="password" placeholder="' + esc(t('password')) + '">' +
-      '<button type="button" class="input-eye" id="eye-pass">' + I.eye + '</button></div></div>' +
-      '<div class="err" id="login-err"></div>' +
-      '<div class="btn-row"><button type="button" class="link" id="forgot" style="background:none;border:none;cursor:pointer;font-family:inherit">' + esc(t('forgot')) + '</button></div>' +
-      '<button class="btn-grad" type="submit" id="login-submit">' + esc(t('login')) + '</button>' +
-      '</form>' +
-      '<div class="divider">' + esc(t('or')) + '</div>' +
-      '<button class="btn-outline" id="google-login"><span class="g-badge">G</span>' + esc(t('google')) + '</button>' +
-      '<div class="auth-foot">' + esc(t('noAccount')) + ' <a class="link" href="#/signup">' + esc(t('createAccount')) + '</a></div>' +
-      '</div>';
-
-    $('#lang-toggle').addEventListener('click', toggleLang);
-    $('#eye-pass').addEventListener('click', function () {
-      var p = $('#login-pass');
-      var show = p.type === 'password';
-      p.type = show ? 'text' : 'password';
-      this.innerHTML = show ? I.eyeOff : I.eye;
-    });
-    $('#login-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      doLogin($('#login-user').value, $('#login-pass').value);
-    });
-    $('#google-login').addEventListener('click', function () {
-      var us = users();
-      if (!us.rohan) {
-        us.rohan = { username: 'rohan', name: lang === 'mr' ? 'रोहन' : 'Rohan', pass: 'google', bio: '', 'private': false, followers: 0 };
-        saveUsers(us);
-      }
-      LS.set('session', { username: 'rohan' });
-      toast(t('googleDemo'));
-      go('#/home');
-    });
-    $('#forgot').addEventListener('click', function () {
-      openSheet(
-        '<div class="sheet-handle"></div><h3>' + esc(t('forgotTitle')) + '</h3>' +
-        '<p class="person-sub" style="margin-bottom:12px">' + esc(t('forgotSub')) + '</p>' +
-        '<div class="field"><input class="input" id="fp-user" placeholder="' + esc(t('username')) + '" autocapitalize="none"></div>' +
-        '<div class="field"><input class="input" id="fp-pass" type="password" placeholder="' + esc(t('newPassword')) + '"></div>' +
-        '<button class="btn-grad" id="fp-save">' + esc(t('save')) + '</button>'
-      );
-      $('#fp-save').addEventListener('click', function () {
-        var un = ($('#fp-user').value || '').trim().toLowerCase().replace(/^@/, '');
-        var pw = $('#fp-pass').value || '';
-        if (!un || !pw) return;
-        var us = users();
-        if (!us[un]) us[un] = { username: un, name: un, pass: pw, bio: '', 'private': false, followers: 0 };
-        else us[un].pass = pw;
-        saveUsers(us);
-        closeSheet();
-        toast(t('passwordChanged'));
-      });
-    });
-  }
-
-  function doLogin(rawUser, pass) {
-    var u = String(rawUser || '').trim().replace(/^@/, '').toLowerCase();
-    var p = String(pass || '');
-    if (!u) { var err = $('#login-err'); if (err) err.textContent = t('needUsername'); return; }
-    var us = users();
-    if (!us[u]) {
-      us[u] = { username: u, name: u.charAt(0).toUpperCase() + u.slice(1), pass: p, bio: '', 'private': false, followers: 0 };
-      saveUsers(us);
-    } else if (p) {
-      us[u].pass = p;
-      saveUsers(us);
-    }
-    LS.set('session', { username: u });
-    go('#/home');
-  }
-
-  function renderSignup() {
-    var app = $('#app');
-    app.innerHTML =
-      subBar(t('newAccountTitle'), '#/login') +
-      '<main class="screen">' +
-      '<div style="padding:18px 22px 24px">' +
-      '<div class="field"><input class="input" id="su-name" placeholder="' + esc(t('name')) + '"></div>' +
-      '<div class="field"><input class="input" id="su-user" placeholder="' + esc(t('username')) + '" autocapitalize="none" spellcheck="false"></div>' +
-      '<div class="field"><input class="input" id="su-pass" type="password" placeholder="' + esc(t('password')) + '"></div>' +
-      '<div class="field"><input class="input" id="su-phone" type="tel" inputmode="numeric" placeholder="' + esc(t('phone')) + '"></div>' +
-      '<div class="auth-note" style="text-align:left;margin:-6px 2px 14px">' + esc(t('phoneHint')) + '</div>' +
-      '<div class="err" id="su-err"></div>' +
-      '<button class="btn-grad" id="su-btn">' + esc(t('createBtn')) + '</button>' +
-      '<div class="auth-foot">' + esc(t('haveAccount')) + ' <a class="link" href="#/login">' + esc(t('loginLink')) + '</a></div>' +
-      '</div></main>';
-
-    $('#su-btn').addEventListener('click', function () {
-      var name = ($('#su-name').value || '').trim();
-      var un = ($('#su-user').value || '').trim().replace(/^@/, '').toLowerCase().replace(/\s+/g, '');
-      var pw = $('#su-pass').value || '';
-      var phone = ($('#su-phone').value || '').trim();
-      if (!name || !un || !pw) { $('#su-err').textContent = t('fillFields'); return; }
-      pendingSignup = { name: name, username: un, pass: pw, phone: phone };
-      if (phone) go('#/otp');
-      else go('#/privacy-choice');
-    });
-  }
-
-  function renderOtp() {
-    if (!pendingSignup) { go('#/signup'); return; }
-    var app = $('#app');
-    app.innerHTML =
-      subBar(t('otpTitle'), '#/signup') +
-      '<main class="screen">' +
-      '<div style="padding:18px 22px 24px">' +
-      '<p class="auth-tagline" style="text-align:left;margin-bottom:18px">' + esc(t('otpSub')) + '</p>' +
-      '<div class="field"><input class="input" id="otp-code" inputmode="numeric" maxlength="6" placeholder="0000" style="text-align:center;letter-spacing:10px;font-size:22px"></div>' +
-      '<div class="err" id="otp-err"></div>' +
-      '<button class="btn-grad" id="otp-btn">' + esc(t('next')) + '</button>' +
-      '<div class="auth-foot"><button class="link" id="otp-skip" style="background:none;border:none;cursor:pointer;font-family:inherit">' + esc(t('skip')) + '</button></div>' +
-      '</div></main>';
-    $('#otp-btn').addEventListener('click', function () {
-      var code = ($('#otp-code').value || '').trim();
-      if (code.length < 4) { $('#otp-err').textContent = t('otpErr'); return; }
-      go('#/privacy-choice');
-    });
-    $('#otp-skip').addEventListener('click', function () { go('#/privacy-choice'); });
-  }
-
-  function renderPrivacyChoice() {
-    if (!pendingSignup) { go('#/signup'); return; }
-    var app = $('#app');
-    app.innerHTML =
-      subBar(t('privTitle'), '#/signup') +
-      '<main class="screen">' +
-      '<div style="padding:18px 20px">' +
-      '<button class="set-row" id="pick-private" style="background:var(--surface);border-radius:16px;border:1.5px solid var(--border);margin-bottom:12px;padding:16px">' +
-      '<span class="set-ico" style="background:#8b3dff;width:42px;height:42px">' + I.lock + '</span>' +
-      '<span class="set-txt"><span class="set-name">' + esc(t('privPrivate')) + '</span><span class="set-sub">' + esc(t('privPrivateSub')) + '</span></span>' +
-      '</button>' +
-      '<button class="set-row" id="pick-public" style="background:var(--surface);border-radius:16px;border:1.5px solid var(--border);padding:16px">' +
-      '<span class="set-ico" style="background:#e9408f;width:42px;height:42px">' + I.globe + '</span>' +
-      '<span class="set-txt"><span class="set-name">' + esc(t('privPublic')) + '</span><span class="set-sub">' + esc(t('privPublicSub')) + '</span></span>' +
-      '</button>' +
-      '</div></main>';
-    $('#pick-private').addEventListener('click', function () { finishSignup(true); });
-    $('#pick-public').addEventListener('click', function () { finishSignup(false); });
-  }
-
-  function finishSignup(isPrivate) {
-    var s = pendingSignup;
-    if (!s) { go('#/signup'); return; }
-    var us = users();
-    us[s.username] = { username: s.username, name: s.name, pass: s.pass, bio: '', 'private': !!isPrivate, followers: 0 };
-    saveUsers(us);
-    LS.set('session', { username: s.username });
-    pendingSignup = null;
-    go('#/profile');
-  }
-
-  // ---------------- home ----------------
-  function renderHome() {
-    var me = cu();
-    if (!me) { go('#/login'); return; }
-    var app = $('#app');
-    var feed = allFeed();
-    var myStories = userStories(me.username);
-    var lastStory = myStories.length ? myStories[myStories.length - 1] : null;
-
-    var stories = '<div class="stories">';
-    if (lastStory) {
-      stories += '<button class="story" data-story="me">' +
-        '<span class="story-ring">' + (lastStory.kind === 'video'
-          ? '<video data-media="' + lastStory.mediaKey + '" muted playsinline></video>'
-          : '<img data-media="' + lastStory.mediaKey + '" alt="">') +
-        '</span><span class="story-label">' + esc(t('yourStory')) + '</span></button>';
+  function feedCard(p) {
+    var uname = p.username || p.user || '';
+    var info = personInfo(uname);
+    var liked = likedByMe(p.id);
+    var savedOn = isSaved(p.id);
+    var media;
+    if (p.mediaKey) {
+      media = p.kind === 'video'
+        ? '<video data-media="' + p.mediaKey + '" muted playsinline loop preload="metadata"></video>'
+        : '<img data-media="' + p.mediaKey + '" alt="">';
     } else {
-      stories += '<button class="story" data-nav="#/camera">' +
-        '<span class="story-ring"><span class="avatar" style="width:100%;height:100%;border:2.5px solid var(--bg)">' + esc(String(me.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
-        '<span class="story-plus">+</span></span>' +
-        '<span class="story-label">' + esc(t('yourStory')) + '</span></button>';
+      media = '<span class="post-ph">' + I.image + '</span>';
     }
-    stories += '</div>';
-
-    var feedHtml;
-    if (feed.length) {
-      feedHtml = '<div class="section-head"><h3>' + esc(t('forYou')) + '</h3><button data-nav="#/reels">' + esc(t('seeAll')) + '</button></div>' +
-        '<div class="post-grid">' + feed.map(postCard).join('') + '</div>';
-    } else {
-      feedHtml = '<div class="empty">' +
-        '<div class="empty-icon">' + I.image + '</div>' +
-        '<h4>' + esc(t('feedEmpty')) + '</h4>' +
-        '<p>' + esc(t('feedEmptySub')) + '</p>' +
-        '<button class="btn-grad" id="home-empty-upload">' + I.upload + ' ' + esc(t('uploadBtn')) + '</button>' +
-        '</div>';
-    }
-
-    app.innerHTML =
-      '<header class="topbar">' +
-      '<img class="topbar-logo" src="img/logo.svg" alt="Nova">' +
-      '<div class="topbar-actions">' +
-      '<button class="icon-btn" data-nav="#/live" title="' + esc(t('liveTitle')) + '"><span class="live-dot"></span></button>' +
-      '<button class="icon-btn" data-nav="#/chat" title="' + esc(t('messages')) + '">' + I.chat + '</button>' +
-      '<button class="icon-btn" data-nav="#/camera" title="' + esc(t('camera')) + '">' + I.plus + '</button>' +
-      '<button class="icon-btn" data-nav="#/settings" title="' + esc(t('settings')) + '">' + I.menu + '</button>' +
-      '</div></header>' +
-      '<main class="screen">' +
-      stories +
-      '<section class="hero-card">' +
-      '<div class="hero-greet">' + esc(greeting()) + ', ' + esc(me.name || me.username) + '</div>' +
-      '<div class="hero-sub">' + esc(t('heroSub')) + '</div>' +
-      '<button class="hero-btn" data-nav="#/search">' + esc(t('explore')) + '</button>' +
-      '</section>' +
-      '<section class="upload-card">' +
-      '<div class="upload-txt"><div class="upload-title">' + esc(t('uploadTitle')) + '</div><div class="upload-sub">' + esc(t('uploadSub')) + '</div></div>' +
-      '<div class="upload-actions">' +
-      '<button class="btn-grad" id="home-upload-btn">' + I.upload + ' <span>' + esc(t('uploadBtn')) + '</span></button>' +
-      '<button class="btn-outline" data-nav="#/camera">' + I.plus + ' <span>' + esc(t('cameraBtn')) + '</span></button>' +
+    return '<article class="feed-card">' +
+      '<div class="feed-head">' +
+      '<button class="person-wrap" data-user="' + esc(uname) + '">' + avatarHtml(info, 'sm') +
+      '<span><span class="person-name" style="display:block">' + esc(info.name) + '</span>' +
+      '<span class="person-sub" style="display:block">@' + esc(uname) + ' · ' + fmtShortTime(p.ts) + '</span></span></button>' +
+      '<button class="icon-btn" data-postmenu="' + esc(p.id) + '" title="' + esc(t('moreOptions')) + '">' + I.more + '</button>' +
       '</div>' +
-      '<input type="file" id="home-file" accept="image/*,video/*" style="display:none">' +
-      '</section>' +
-      feedHtml +
-      '</main>' +
-      bottomNav('home');
-
-    var fileInput = $('#home-file');
-    function openPicker() {
-      if (!fileInput) return;
-      fileInput.value = '';
-      fileInput.click();
-    }
-    var upBtn = $('#home-upload-btn');
-    if (upBtn) upBtn.addEventListener('click', openPicker);
-    var emptyBtn = $('#home-empty-upload');
-    if (emptyBtn) emptyBtn.addEventListener('click', openPicker);
-    if (fileInput) {
-      fileInput.addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0];
-        e.target.value = '';
-        if (f) acceptPickedFile(f, null);
-      });
-    }
-  }
-
-  // ---------------- search ----------------
-  function renderSearch() {
-    var me = cu();
-    if (!me) { go('#/login'); return; }
-    var app = $('#app');
-    app.innerHTML =
-      '<header class="topbar">' +
-      '<h2 class="topbar-title">' + esc(t('search')) + '</h2>' +
-      '<div class="topbar-actions"><button class="icon-btn" data-nav="#/settings">' + I.menu + '</button></div>' +
-      '</header>' +
-      '<main class="screen">' +
-      '<div class="search-bar">' + I.search + '<input id="search-input" placeholder="' + esc(t('searchPlaceholder')) + '" autocomplete="off" autocapitalize="none"></div>' +
-      '<div class="chips" id="search-chips">' +
-      '<button class="chip active" data-chip="all">' + esc(t('chipAll')) + '</button>' +
-      '<button class="chip" data-chip="posts">' + esc(t('chipPosts')) + '</button>' +
-      '<button class="chip" data-chip="reels">' + esc(t('chipReels')) + '</button>' +
+      '<div class="feed-media" data-dbl="' + esc(p.id) + '">' + media + '<span class="big-heart">' + I.heart + '</span></div>' +
+      '<div class="feed-actions">' +
+      '<button class="feed-act ' + (liked ? 'liked' : '') + '" data-like="' + esc(p.id) + '">' + I.heart + '<span class="like-count">' + fmt(likesFor(p.id).length) + '</span></button>' +
+      '<button class="feed-act" data-comment="' + esc(p.id) + '">' + I.chat + '<span>' + fmt(commentsFor(p.id).length) + '</span></button>' +
+      '<button class="feed-act" data-share="' + esc(p.id) + '">' + I.share + '</button>' +
+      '<button class="feed-act ' + (savedOn ? 'saved-ac' : '') + '" data-save="' + esc(p.id) + '">' + I.bookmark + '</button>' +
       '</div>' +
-      '<div id="search-body"></div>' +
-      '</main>' +
-      bottomNav('search');
-
-    var state = { chip: 'all', q: '' };
-
-    function draw() {
-      var body = $('#search-body');
-      if (!body) return;
-      var everything = allFeed();
-      if (!everything.length) {
-        body.innerHTML = '<div class="empty">' +
-          '<div class="empty-icon">' + I.search + '</div>' +
-          '<h4>' + esc(t('searchEmpty')) + '</h4>' +
-          '<p>' + esc(t('searchEmptySub')) + '</p>' +
-          '<button class="btn-grad" data-nav="#/home">' + esc(t('goHome')) + '</button>' +
-          '</div>';
-        return;
-      }
-      var q = state.q.trim().toLowerCase().replace(/^#/, '');
-      var list = everything.filter(function (it) {
-        if (state.chip === 'posts' && it.kind !== 'image') return false;
-        if (state.chip === 'reels' && it.kind !== 'video') return false;
-        if (!q) return true;
-        var cap = String(it.caption || '').toLowerCase();
-        var un = String(it.username || '').toLowerCase();
-        return cap.indexOf(q) >= 0 || un.indexOf(q) >= 0;
-      });
-      if (!list.length) {
-        body.innerHTML = '<div class="empty">' +
-          '<div class="empty-icon">' + I.search + '</div>' +
-          '<h4>' + esc(t('noResults')) + '</h4>' +
-          '<p>' + esc(t('noResultsSub')) + '</p>' +
-          '</div>';
-        return;
-      }
-      body.innerHTML = '<div class="post-grid" style="padding-top:6px">' + list.map(postCard).join('') + '</div>';
-      hydrateMedia();
-    }
-
-    var input = $('#search-input');
-    input.addEventListener('input', function () {
-      state.q = input.value || '';
-      draw();
-    });
-    $('#search-chips').addEventListener('click', function (e) {
-      var b = e.target.closest('.chip');
-      if (!b) return;
-      $$('.chip').forEach(function (c) { c.classList.remove('active'); });
-      b.classList.add('active');
-      state.chip = b.getAttribute('data-chip');
-      draw();
-    });
-    draw();
+      (p.caption ? '<div class="feed-cap">' + linkify(p.caption) + '</div>' : '') +
+      '<div class="feed-views">' + I.eye + ' ' + fmt(viewsOf(p.id)) + ' ' + esc(t('viewsWord')) + '</div>' +
+      '</article>';
   }
 
-  // ---------------- chat ----------------
-  function renderChat() {
-    var app = $('#app');
-    var threads = initChats();
-    var unread = initUnread();
-    var keys = Object.keys(threads).filter(function (k) { return threads[k] && threads[k].length; });
-    var body;
-    if (!keys.length) {
-      body = '<div class="empty">' +
-        '<div class="empty-icon">' + I.chat + '</div>' +
-        '<h4>' + esc(t('noChats')) + '</h4>' +
-        '<p>' + esc(t('noChatsSub')) + '</p>' +
-        '</div>';
-    } else {
-      body = keys.map(function (u) {
-        var msgs = threads[u] || [];
-        var last = msgs.length ? msgs[msgs.length - 1] : null;
-        var lastTxt = last ? (last.me ? t('you') + ': ' : '') + L(last.text) : '';
-        var info = personInfo(u);
-        var un = unread[u] || 0;
-        return '<button class="chat-row" data-nav="#/thread/' + esc(u) + '">' +
-          '<span class="chat-avatar-wrap">' + avatarHtml(info, '') + '</span>' +
-          '<span class="chat-main"><span class="chat-name" style="display:block">' + esc(info.name) + '</span>' +
-          '<span class="chat-last" style="display:block">' + esc(lastTxt) + '</span></span>' +
-          '<span class="chat-side">' + (un > 0 ? '<span class="chat-unread">' + un + '</span>' : '') + '</span>' +
-          '</button>';
-      }).join('');
-    }
-    app.innerHTML =
-      '<header class="topbar">' +
-      '<h2 class="topbar-title">' + esc(t('messagesTitle')) + '</h2>' +
-      '<div class="topbar-actions"><button class="icon-btn" data-nav="#/settings">' + I.menu + '</button></div>' +
-      '</header>' +
-      '<main class="screen">' + body + '</main>' +
-      bottomNav('chat');
-  }
-
-  function renderThread(username) {
-    var app = $('#app');
-    var info = personInfo(username);
-    var threads = initChats();
-    var msgs = threads[username] || [];
-    var unread = initUnread();
-    if (unread[username]) { unread[username] = 0; LS.set('unread', unread); }
-    app.innerHTML =
-      '<header class="subbar">' +
-      '<button class="icon-btn" data-nav="#/chat">' + I.back + '</button>' +
-      '<button class="subbar-user" data-user="' + esc(username) + '">' + avatarHtml(info, 'sm') +
-      '<span><span class="person-name" style="display:block">' + esc(info.name) + '</span><span class="person-sub" style="display:block">@' + esc(username) + '</span></span></button>' +
-      '</header>' +
-      '<main class="screen" id="th-screen"><div class="thread" id="th-list">' +
-      msgs.map(bubbleHtml).join('') +
-      '</div></main>' +
-      '<div class="thread-input">' +
-      '<input id="th-input" placeholder="' + esc(t('messagePlaceholder')) + '" autocomplete="off">' +
-      '<button id="th-send">' + I.send + '</button>' +
-      '</div>';
-
-    var send = function () {
-      var inp = $('#th-input');
-      var v = inp.value.trim();
-      if (!v) return;
-      var th = initChats();
-      th[username] = th[username] || [];
-      th[username].push({ me: true, text: v });
-      LS.set('threads', th);
-      inp.value = '';
-      var list = $('#th-list');
-      list.insertAdjacentHTML('beforeend', bubbleHtml({ me: true, text: v }));
-      var scr = $('#th-screen');
-      if (scr) scr.scrollTop = scr.scrollHeight;
-    };
-    $('#th-send').addEventListener('click', send);
-    $('#th-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
-  }
-  function bubbleHtml(m) {
-    return '<div class="bubble ' + (m.me ? 'me' : 'them') + '">' + esc(L(m.text)) + '</div>';
-  }
