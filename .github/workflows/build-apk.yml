@@ -39,9 +39,8 @@ jobs:
       - name: Install asset tools
         run: |
           python3 -m pip install --quiet pillow
-          python3 -m pip install --quiet imageio-ffmpeg || true
 
-      - name: Generate icons and reel videos
+      - name: Generate icons
         run: python3 tools/build_assets.py
 
       - name: Copy web app into Android assets

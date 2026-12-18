@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Builds Nova's binary assets from web/img/logo.jpg (or a drawn fallback icon):
+"""Builds Nova's launcher icons for Android.
 
   - Android launcher icons in android/app/src/main/res/mipmap-*/
-  - Two short reel videos in web/video/r1.mp4 and r2.mp4
+
+Uses web/img/logo.jpg when it is a readable image, otherwise draws the Nova
+icon (gradient, white N, two stars). No sample videos or other demo media are
+generated: the app starts empty and shows only what the user uploads.
 
 Run from anywhere:  python3 tools/build_assets.py
-Needs Pillow; ffmpeg is taken from PATH or from the imageio-ffmpeg package.
+Needs Pillow.
 """
 import math
 import os
-import shutil
-import subprocess
 import sys
 
 try:
-    from PIL import Image, ImageDraw, ImageFilter
+    from PIL import Image, ImageDraw
 except ImportError:
     print("Pillow is missing. Run: python3 -m pip install pillow")
     sys.exit(1)
@@ -22,7 +23,6 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGO = os.path.join(ROOT, "web", "img", "logo.jpg")
 RES = os.path.join(ROOT, "android", "app", "src", "main", "res")
-VIDEO_DIR = os.path.join(ROOT, "web", "video")
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
 
@@ -120,74 +120,9 @@ def build_icons(square):
     print("icons written to", RES)
 
 
-def make_scene(kind, w=480, h=600):
-    top, mid, bot = {
-        "ocean": ((12, 74, 140), (64, 170, 200), (230, 246, 250)),
-        "sunset": ((42, 33, 110), (236, 86, 120), (255, 183, 77)),
-    }[kind]
-    im = Image.new("RGB", (w, h))
-    px = im.load()
-    for y in range(h):
-        t = y / (h - 1)
-        if t < 0.5:
-            c = tuple(int(top[i] + (mid[i] - top[i]) * t * 2) for i in range(3))
-        else:
-            c = tuple(int(mid[i] + (bot[i] - mid[i]) * (t - 0.5) * 2) for i in range(3))
-        for x in range(w):
-            px[x, y] = c
-    d = ImageDraw.Draw(im, "RGBA")
-    d.ellipse([w // 2 - 70, int(h * 0.45) - 70, w // 2 + 70, int(h * 0.45) + 70], fill=(255, 235, 160, 220))
-    import math
-    for i in range(6):
-        yy = h - 30 - i * 22
-        pts = [(x, yy + int(8 * math.sin((x + i * 30) / 40))) for x in range(0, w + 20, 20)]
-        d.line(pts, fill=(255, 255, 255, 60 + i * 15), width=5)
-    return im.filter(ImageFilter.GaussianBlur(0.6))
-
-
-def find_ffmpeg():
-    exe = shutil.which("ffmpeg")
-    if exe:
-        return exe
-    try:
-        import imageio_ffmpeg
-        return imageio_ffmpeg.get_ffmpeg_exe()
-    except Exception:
-        return None
-
-
-def build_videos():
-    os.makedirs(VIDEO_DIR, exist_ok=True)
-    ffmpeg = find_ffmpeg()
-    if not ffmpeg:
-        print("ffmpeg not found: skipping reel videos (run: python3 -m pip install imageio-ffmpeg)")
-        return
-    tmp_dir = os.path.join(ROOT, ".asset_tmp")
-    os.makedirs(tmp_dir, exist_ok=True)
-    try:
-        jobs = [("r1.mp4", "ocean"), ("r2.mp4", "sunset")]
-        for name, kind in jobs:
-            still = os.path.join(tmp_dir, kind + ".png")
-            make_scene(kind, 720, 960).save(still)
-            out = os.path.join(VIDEO_DIR, name)
-            vf = ("zoompan=z='min(zoom+0.0006,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-                  ":d=125:s=360x640:fps=25,format=yuv420p")
-            cmd = [ffmpeg, "-y", "-loop", "1", "-i", still, "-t", "5", "-vf", vf,
-                   "-c:v", "libx264", "-preset", "slow", "-crf", "32",
-                   "-movflags", "+faststart", "-an", out]
-            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            if r.returncode != 0:
-                print("video failed:", name, r.stderr[-400:])
-            else:
-                print("video written:", out, os.path.getsize(out), "bytes")
-    finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
-
-
 def main():
     square = load_icon_square()
     build_icons(square)
-    build_videos()
     print("assets done")
 
 
