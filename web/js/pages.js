@@ -1,28 +1,27 @@
-/* Nova pages: profile, settings, sub-pages, router and boot */
+/* Nova pages: profile, user profile, settings, sub-pages, router and boot */
 'use strict';
+
+  var profileTab = 'all';
 
 // ---------------- profile ----------------
   function renderProfile() {
     var me = cu();
     if (!me) { go('#/login'); return; }
     var app = $('#app');
-    var mine = allPosts().filter(function (p) { return p.username === me.username; });
+    var mine = userContent(me.username);
     var followingCount = followingSet().length;
+    var shown = profileTab === 'reels' ? mine.filter(function (p) { return p.kind === 'video'; }) : mine;
     var grid;
     if (mine.length) {
       grid = '<div class="profile-tabs">' +
-        '<button class="profile-tab active">' + I.grid + '</button>' +
-        '<button class="profile-tab">' + I.user + '</button>' +
-        '<button class="profile-tab">' + I.bookmark + '</button>' +
+        '<button class="profile-tab ' + (profileTab === 'all' ? 'active' : '') + '" data-ptab="all">' + I.grid + '</button>' +
+        '<button class="profile-tab ' + (profileTab === 'reels' ? 'active' : '') + '" data-ptab="reels">' + I.play + '</button>' +
         '</div>' +
-        '<div class="post-grid" style="padding-top:8px">' + mine.map(postCard).join('') + '</div>';
+        (shown.length
+          ? '<div class="post-grid" style="padding-top:8px">' + shown.map(postCard).join('') + '</div>'
+          : '<div class="empty"><p>' + esc(t('noReels')) + '</p><button class="btn-grad" data-nav="#/camera">' + esc(t('cameraBtn')) + '</button></div>');
     } else {
-      grid = '<div class="profile-tabs">' +
-        '<button class="profile-tab active">' + I.grid + '</button>' +
-        '<button class="profile-tab">' + I.user + '</button>' +
-        '<button class="profile-tab">' + I.bookmark + '</button>' +
-        '</div>' +
-        '<div class="empty">' +
+      grid = '<div class="empty">' +
         '<div class="empty-icon">' + I.image + '</div>' +
         '<h4>' + esc(t('noPosts')) + '</h4>' +
         '<p>' + esc(t('noPostsSub')) + '</p>' +
@@ -44,16 +43,11 @@
       '<div class="stat"><b>' + (me.followers || 0) + '</b><span>' + esc(t('followers')) + '</span></div>' +
       '<div class="stat"><b>' + followingCount + '</b><span>' + esc(t('followingLbl')) + '</span></div>' +
       '</div></div>' +
-      '<div class="profile-name">' + esc(me.username) + ' <span class="badge">✓</span></div>' +
+      '<div class="profile-name">' + esc(me.username) + ' <span class="badge" title="Verified">✓</span></div>' +
       '<div class="profile-bio">' + esc(me.bio || t('addBio')) + '</div>' +
       '<div class="profile-actions">' +
       '<button class="btn-soft" data-nav="#/edit-profile">' + esc(t('editProfile')) + '</button>' +
       '<button class="btn-soft" id="share-profile">' + esc(t('shareProfile')) + '</button>' +
-      '<button class="btn-soft icon" data-nav="#/search">' + I.users + '</button>' +
-      '</div>' +
-      '<div class="highlights">' +
-      '<button class="hl" data-nav="#/camera"><span class="hl-circle">' + I.plus + '</span>' + esc(t('new')) + '</button>' +
-      '<button class="hl"><span class="hl-circle">' + I.sparkle + '</span>' + esc(t('highlights')) + '</button>' +
       '</div>' +
       grid +
       '</main>' +
@@ -63,6 +57,58 @@
       copyText(t('profileShareText', { u: me.username }));
       toast(t('profileShared'));
     });
+    $$('[data-ptab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        profileTab = b.getAttribute('data-ptab');
+        renderProfile();
+      });
+    });
+    hydrateMedia();
+  }
+
+  function renderUserProfile(username) {
+    var me = cu();
+    if (!me) { go('#/login'); return; }
+    username = String(username || '').replace(/^@/, '');
+    if (!username || username === me.username) { renderProfile(); return; }
+    var app = $('#app');
+    var us = users();
+    var u = us[username];
+    if (!u) {
+      app.innerHTML = subBar('@' + username, '#/home') +
+        '<main class="screen"><div class="empty">' +
+        '<div class="empty-icon">' + I.user + '</div>' +
+        '<h4>' + esc(t('noUser')) + '</h4>' +
+        '<p>@' + esc(username) + '</p>' +
+        '<button class="btn-grad" data-nav="#/home">' + esc(t('goHome')) + '</button>' +
+        '</div></main>' + bottomNav('home');
+      return;
+    }
+    var mine = userContent(username);
+    var follow = followingSet();
+    var on = follow.indexOf(username) >= 0;
+    var grid = mine.length
+      ? '<div class="post-grid" style="padding-top:8px">' + mine.map(postCard).join('') + '</div>'
+      : '<div class="empty"><div class="empty-icon">' + I.image + '</div><h4>' + esc(t('noPosts')) + '</h4></div>';
+    app.innerHTML =
+      subBar('@' + username, '#/home') +
+      '<main class="screen">' +
+      '<div class="profile-head">' +
+      '<span class="avatar-ring"><span class="avatar">' + esc(String(u.name || username).trim().charAt(0).toUpperCase()) + '</span></span>' +
+      '<div class="stats">' +
+      '<div class="stat"><b>' + mine.length + '</b><span>' + esc(t('posts')) + '</span></div>' +
+      '<div class="stat"><b>' + (u.followers || 0) + '</b><span>' + esc(t('followers')) + '</span></div>' +
+      '</div></div>' +
+      '<div class="profile-name">' + esc(username) + '</div>' +
+      '<div class="profile-bio">' + esc(u.bio || t('addBio')) + '</div>' +
+      '<div class="profile-actions">' +
+      '<button class="btn-soft ' + (on ? '' : 'follow-solid') + '" data-follow="' + esc(username) + '">' + esc(on ? t('following') : t('follow')) + '</button>' +
+      '<button class="btn-soft" data-nav="#/thread/' + esc(username) + '">' + esc(t('leaveMessage')) + '</button>' +
+      '</div>' +
+      grid +
+      '</main>' +
+      bottomNav('home');
+    hydrateMedia();
   }
 
   function renderEditProfile() {
@@ -126,7 +172,7 @@
       '<main class="screen">' +
       '<div class="set-head">' +
       '<img class="set-logo" src="img/logo.svg" alt="Nova">' +
-      '<div><div class="set-app">Nova <span class="badge">✓</span></div><div class="set-ver">' + esc(t('version')) + ' 1.0</div></div>' +
+      '<div><div class="set-app">Nova</div><div class="set-ver">' + esc(t('version')) + ' 1.0</div></div>' +
       '</div>' +
       '<div class="set-title">' + esc(t('yourAccount')) + '</div>' +
       row('#/edit-profile', I.user, '#e9408f', t('editProfile'), t('editProfileSub')) +
@@ -271,7 +317,7 @@
     var raw = (location.hash || '').replace(/^#/, '');
     var parts = raw.split('/').filter(Boolean);
     var path = parts.length ? '/' + parts[0] : '';
-    var param = parts[1] || '';
+    var param = decodeURIComponent(parts[1] || '');
     stopCamera();
     closeSheet();
     var pub = ['/login', '/signup', '/otp', '/privacy-choice'];
@@ -286,9 +332,11 @@
       '/chat': renderChat,
       '/thread': function () { renderThread(param); },
       '/reels': renderReels,
+      '/live': renderLive,
       '/camera': renderCamera,
       '/create': renderCreate,
       '/profile': renderProfile,
+      '/user': function () { renderUserProfile(param); },
       '/edit-profile': renderEditProfile,
       '/settings': renderSettings,
       '/accounts': renderAccounts,
@@ -319,6 +367,14 @@
     if (!e.target.closest) return;
     var navEl = e.target.closest('[data-nav]');
     if (navEl) { e.preventDefault(); go(navEl.getAttribute('data-nav')); return; }
+    var userEl = e.target.closest('[data-user]');
+    if (userEl) {
+      e.preventDefault();
+      var uname = userEl.getAttribute('data-user');
+      closeSheet();
+      go('#/user/' + encodeURIComponent(uname));
+      return;
+    }
     var postEl = e.target.closest('[data-post]');
     if (postEl) { openPost(postEl.getAttribute('data-post')); return; }
     var likeEl = e.target.closest('[data-like]');
@@ -335,15 +391,6 @@
     if (folEl) { toggleFollow(folEl.getAttribute('data-follow')); return; }
     var stEl = e.target.closest('[data-story]');
     if (stEl) { openStory(stEl.getAttribute('data-story')); return; }
-    var trEl = e.target.closest('.trend-row');
-    if (trEl) {
-      var inp = $('#search-input');
-      if (inp) {
-        inp.value = trEl.getAttribute('data-hash');
-        try { inp.dispatchEvent(new Event('input')); } catch (err) { var ev = document.createEvent('Event'); ev.initEvent('input', true, true); inp.dispatchEvent(ev); }
-      }
-      return;
-    }
   });
 
   function boot() {
