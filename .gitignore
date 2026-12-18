@@ -21,3 +21,9 @@ android/app/src/main/res/mipmap-xxxhdpi/
 *.jks
 .DS_Store
 Thumbs.db
+
+# Phone server data (lives on the phone, never commit)
+server/data.json
+server/data.json.tmp
+server/data.json.broken-*
+server/media/
