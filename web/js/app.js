@@ -1,6 +1,5 @@
 'use strict';
 
-
   // ---------------- storage ----------------
   var LS = {
     get: function (k, d) {
@@ -17,199 +16,7 @@
   var lang = LS.get('lang', 'mr');
   if (lang !== 'mr' && lang !== 'en') lang = 'mr';
   var theme = LS.get('theme', 'light');
-
-  // ---------------- translations ----------------
-  var TR = {
-    tagline: ['तुझा वाइब, तुझं जग', 'Share your moments, beautifully'],
-    username: ['युजरनेम', 'Username'],
-    password: ['पासवर्ड', 'Password'],
-    forgot: ['पासवर्ड विसरलात?', 'Forgot password?'],
-    login: ['लॉगिन', 'Log in'],
-    or: ['किंवा', 'OR'],
-    google: ['Google ने लॉगिन करा', 'Continue with Google'],
-    noAccount: ['खातं नाही?', "Don't have an account?"],
-    createAccount: ['नवीन खातं तयार करा', 'Create new account'],
-    newAccountTitle: ['नवीन खातं तयार करा', 'Create new account'],
-    name: ['नाव', 'Name'],
-    phone: ['फोन नंबर (ऐच्छिक)', 'Phone number (optional)'],
-    phoneHint: ['फोन नंबर दिल्यास OTP येईल, नाहीतर पुढे जा', 'Give a phone number to get an OTP, or skip it'],
-    createBtn: ['खातं तयार करा', 'Create account'],
-    haveAccount: ['आधीच खातं आहे?', 'Already have an account?'],
-    loginLink: ['लॉगिन करा', 'Log in'],
-    fillFields: ['कृपया नाव, युजरनेम आणि पासवर्ड भरा', 'Please fill name, username and password'],
-    needUsername: ['युजरनेम टाका', 'Enter a username'],
-    otpTitle: ['OTP तपासा', 'Verify OTP'],
-    otpSub: ['फोन नंबरवर पाठवलेला ४ अंकी कोड टाका (डेमो: कोणताही कोड चालेल)', 'Enter the 4-digit code sent to your phone (demo: any code works)'],
-    otpErr: ['४ अंकी कोड टाका', 'Enter a 4-digit code'],
-    next: ['पुढे जा', 'Continue'],
-    skip: ['वगळा', 'Skip'],
-    privTitle: ['तुमचं खातं कसं ठेवायचं?', 'How should your account be?'],
-    privPrivate: ['प्रायव्हेट खातं', 'Private account'],
-    privPrivateSub: ['तुमची पोस्ट फक्त तुमच्या फॉलोअर्सना दिसेल', 'Only your followers see your posts'],
-    privPublic: ['सार्वजनिक खातं', 'Public account'],
-    privPublicSub: ['तुमची पोस्ट सगळ्यांना दिसेल', 'Everyone can see your posts'],
-    home: ['होम', 'Home'],
-    search: ['शोध', 'Search'],
-    reels: ['रील्स', 'Reels'],
-    chat: ['चॅट', 'Chat'],
-    profile: ['प्रोफाइल', 'Profile'],
-    messages: ['संदेश', 'Messages'],
-    settings: ['सेटिंग्ज', 'Settings'],
-    camera: ['कॅमेरा', 'Camera'],
-    yourStory: ['तुमची स्टोरी', 'Your Story'],
-    heroSub: ['तुझं जग, थोडं उजळून', 'Your world, shining brighter'],
-    explore: ['एक्सप्लोर', 'Explore'],
-    forYou: ['तुझ्यासाठी', 'Fresh for you'],
-    seeAll: ['सर्व पहा', 'See all'],
-    goodMorning: ['शुभ सकाळ', 'Good morning'],
-    goodAfternoon: ['शुभ दुपार', 'Good afternoon'],
-    goodEvening: ['शुभ संध्याकाळ', 'Good evening'],
-    searchPlaceholder: ['नोव्हा शोधा...', 'Search Nova...'],
-    trending: ['ट्रेंडिंग आत्ता', 'Trending Now'],
-    peopleYouMayLike: ['तुम्हाला आवडतील असे लोक', 'People you may like'],
-    follow: ['फॉलो', 'Follow'],
-    following: ['फॉलोइंग', 'Following'],
-    chipAll: ['सर्व', 'All'],
-    chipPeople: ['लोक', 'People'],
-    chipReels: ['रील्स', 'Reels'],
-    chipPlaces: ['ठिकाणं', 'Places'],
-    chipSounds: ['आवाज', 'Sounds'],
-    postCount: ['{n} पोस्ट्स', '{n} posts'],
-    comingSoon: ['हे लवकरच येईल', 'Coming soon'],
-    messagesTitle: ['संदेश', 'Messages'],
-    messagePlaceholder: ['मेसेज लिहा...', 'Message...'],
-    send: ['पाठवा', 'Send'],
-    like: ['आवडलं', 'Like'],
-    liked: ['आवडलं', 'Liked'],
-    comment: ['कमेंट', 'Comment'],
-    share: ['शेअर', 'Share'],
-    download: ['डाउनलोड', 'Download'],
-    copyCaption: ['कॉपी', 'Copy'],
-    copied: ['कॉपी झालं', 'Copied'],
-    downloadFail: ['डाउनलोड नाही झालं', 'Download failed'],
-    comments: ['कमेंट्स', 'Comments'],
-    commentPlaceholder: ['कमेंट लिहा...', 'Write a comment...'],
-    noComments: ['अजून कमेंट नाही', 'No comments yet'],
-    photo: ['फोटो', 'Photo'],
-    video: ['व्हिडिओ', 'Video'],
-    live: ['लाइव्ह', 'LIVE'],
-    post: ['पोस्ट', 'POST'],
-    story: ['स्टोरी', 'STORY'],
-    reel: ['रील', 'REEL'],
-    liveSoon: ['लाइव्ह लवकरच येईल', 'Live is coming soon'],
-    videoLimit: ['व्हिडिओ जास्तीत जास्त 100 MB', 'Video up to 100 MB'],
-    camDenied: ['कॅमेरा सुरू झाला नाही. खालील बटणातून फोटो किंवा व्हिडिओ निवडा.', "Camera didn't start. Pick a photo or video below."],
-    pickFile: ['फोटो/व्हिडिओ निवडा', 'Pick a photo / video'],
-    videoTooBig: ['व्हिडिओ 100 MB पेक्षा मोठा आहे', 'Video is bigger than 100 MB'],
-    newPost: ['नवीन पोस्ट', 'New post'],
-    newStory: ['नवीन स्टोरी', 'New story'],
-    newReel: ['नवीन रील', 'New reel'],
-    captionPlaceholder: ['कॅप्शन लिहा...', 'Write a caption...'],
-    sharePost: ['शेअर करा', 'Share'],
-    retake: ['पुन्हा काढा', 'Retake'],
-    posted: ['पोस्ट शेअर झाली', 'Post shared'],
-    storyPosted: ['स्टोरी शेअर झाली', 'Story shared'],
-    reelPosted: ['रील शेअर झाली', 'Reel shared'],
-    posts: ['पोस्ट्स', 'Posts'],
-    followers: ['फॉलोअर्स', 'Followers'],
-    followingLbl: ['फॉलोइंग', 'Following'],
-    editProfile: ['प्रोफाइल एडिट करा', 'Edit profile'],
-    editProfileSub: ['फोटो, बायो, युजरनेम', 'Photo, bio, username'],
-    shareProfile: ['प्रोफाइल शेअर करा', 'Share profile'],
-    new: ['नवीन', 'New'],
-    highlights: ['हायलाइट्स', 'Highlights'],
-    addBio: ['बायो जोडून ओळख करून द्या', 'Add a bio to introduce yourself'],
-    noPosts: ['अजून कोणतीही पोस्ट नाही', 'No posts yet'],
-    noPostsSub: ['तुमचा पहिला फोटो किंवा व्हिडिओ शेअर करा, तो इथे दिसेल', 'When you share your first photo or video, it will appear here'],
-    createFirstPost: ['तुमची पहिली पोस्ट बनवा', 'Create your first post'],
-    profileShared: ['प्रोफाइल लिंक कॉपी झाली', 'Profile link copied'],
-    editTitle: ['प्रोफाइल एडिट करा', 'Edit profile'],
-    bio: ['बायो', 'Bio'],
-    save: ['जतन करा', 'Save'],
-    cancel: ['रद्द करा', 'Cancel'],
-    saved: ['जतन झालं', 'Saved'],
-    yourAccount: ['तुमचं खातं', 'Your account'],
-    accountCentre: ['अकाउंट सेंटर', 'Accounts Centre'],
-    accountCentreSub: ['पासवर्ड, सुरक्षा', 'Password, security'],
-    notifications: ['नोटिफिकेशन्स', 'Notifications'],
-    notificationsSub: ['पुश, ईमेल, इन-ॲप', 'Push, email, in-app'],
-    privacy: ['प्रायव्हसी', 'Privacy'],
-    privateAccount: ['प्रायव्हेट खातं', 'Private account'],
-    privateSub: ['तुमची पोस्ट फक्त फॉलोअर्सना दिसेल', 'Your posts are visible only to followers'],
-    howUse: ['कसं वापरता नोव्हा', 'How you use Nova'],
-    appearance: ['दिसणं', 'Appearance'],
-    light: ['लाइट', 'Light'],
-    dark: ['डार्क', 'Dark'],
-    system: ['सिस्टम', 'System'],
-    languageRow: ['भाषा', 'Language'],
-    support: ['मदत', 'Support'],
-    help: ['मदत', 'Help'],
-    aboutNova: ['नोव्हा बद्दल', 'About Nova'],
-    logOut: ['लॉग आउट', 'Log out'],
-    deleteAccount: ['खातं डिलीट करा', 'Delete account'],
-    version: ['आवृत्ती', 'Version'],
-    changePassword: ['पासवर्ड बदला', 'Change password'],
-    newPassword: ['नवा पासवर्ड', 'New password'],
-    securityNote: ['नोव्हा v1 मध्ये सगळा डेटा फक्त तुमच्या फोनमध्येच राहतो. कोणत्याही सर्व्हरवर काहीही जात नाही.', 'In Nova v1 all data stays on your phone only. Nothing goes to any server.'],
-    passwordChanged: ['पासवर्ड बदलला', 'Password changed'],
-    logoutConfirm: ['लॉग आउट करायचं?', 'Log out?'],
-    deleteConfirm: ['खातं डिलीट करायचं? या फोनमधला सगळा डेटा कायमचा जाईल.', 'Delete the account? All data on this phone will be gone for good.'],
-    yes: ['हो', 'Yes'],
-    no: ['नाही', 'No'],
-    notifLikes: ['लाइक्स', 'Likes'],
-    notifComments: ['कमेंट्स', 'Comments'],
-    notifFollows: ['नवीन फॉलोअर्स', 'New followers'],
-    notifMessages: ['मेसेज', 'Messages'],
-    helpTitle: ['मदत', 'Help'],
-    helpBody: [
-      'नोव्हा v1 एक डेमो आवृत्ती आहे. तुमचं खातं, पोस्ट, रील्स, स्टोरी, लाइक्स आणि चॅट सगळं फक्त या फोनमध्ये साठवलं जातं.',
-      'पोस्ट करण्यासाठी खालच्या मधल्या + बटणावर किंवा कॅमेरावर जा. कॅमेरा परवानगी नाकारली तर गॅलरीतून फोटो किंवा व्हिडिओ निवडता येतो. व्हिडिओ 100 MB पर्यंत चालतो.',
-      'भाषा बदलण्यासाठी सेटिंग्ज → भाषा वापरा. मराठी आणि English दोन्ही चालतात.',
-      'पुढच्या आवृत्तीत ऑनलाइन खातं आणि इतर लोकांशी खरं चॅट येईल.'
-    ],
-    helpBodyEn: [
-      'Nova v1 is a demo version. Your account, posts, reels, stories, likes and chats are stored on this phone only.',
-      'To post, tap the + button at the bottom or open the camera. If camera permission is denied, you can pick a photo or video from the gallery. Videos up to 100 MB work.',
-      'Change the language in Settings → Language. Both Marathi and English work.',
-      'A later version will add an online account and real chat with other people.'
-    ],
-    aboutTitle: ['नोव्हा बद्दल', 'About Nova'],
-    aboutBody: [
-      'नोव्हा — तुझा वाइब, तुझं जग.',
-      'फीड, स्टोरी, रील्स, चॅट आणि कॅमेरा एकाच ॲपमध्ये.',
-      'आवृत्ती 1.0 (डेमो)',
-      'बनवलं: Rohan'
-    ],
-    aboutBodyEn: [
-      'Nova — share your moments, beautifully.',
-      'Feed, stories, reels, chat and a camera in one app.',
-      'Version 1.0 (demo)',
-      'Made by Rohan'
-    ],
-    profileShareText: ['नोव्हा वर मला फॉलो करा: @{u}', 'Follow me on Nova: @{u}'],
-    forgotTitle: ['पासवर्ड विसरलात?', 'Forgot password?'],
-    forgotSub: ['नवीन पासवर्ड टाका (v1 मध्ये फोनमध्येच जतन होतो)', 'Set a new password (saved on this phone in v1)'],
-    googleDemo: ['Google लॉगिन (डेमो)', 'Google login (demo)'],
-    whatsOnMind: ['काय करायचं आहे?', 'What would you like to do?'],
-    you: ['तू', 'You']
-  };
-
-  function t(k, vars) {
-    var row = TR[k];
-    var s = row ? (lang === 'mr' ? row[0] : row[1]) : k;
-    if (vars) for (var key in vars) s = s.replace(new RegExp('\\{' + key + '\\}', 'g'), vars[key]);
-    return s;
-  }
-  function L(o) {
-    if (o == null) return '';
-    if (typeof o === 'string') return o;
-    return o[lang] != null ? o[lang] : (o.mr != null ? o.mr : (o.en || ''));
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  var MAX_UPLOAD = 100 * 1024 * 1024;
 
   // ---------------- icons ----------------
   function svg(body) {
@@ -251,7 +58,8 @@
     shield: svg('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>'),
     arrowUpRight: svg('<path d="M7 17 17 7"/><path d="M8 7h9v9"/>'),
     send: svg('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>'),
-    moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')
+    moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+    upload: svg('<path d="M12 21V9"/><path d="m7 13 5-5 5 5"/><path d="M4 3h16"/>')
   };
 
   // ---------------- helpers ----------------
@@ -280,74 +88,6 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  // ---------------- seed data ----------------
-  var SEED_USERS = [
-    { username: 'aarav', name: { mr: 'आरव', en: 'Aarav' }, img: 'img/a1.svg' },
-    { username: 'mia', name: { mr: 'मिया', en: 'Mia' }, img: 'img/a2.svg' },
-    { username: 'leo', name: { mr: 'लिओ', en: 'Leo' }, img: 'img/a3.svg' },
-    { username: 'zara', name: { mr: 'झारा', en: 'Zara' }, img: 'img/a4.svg' },
-    { username: 'kabir', name: { mr: 'कबीर', en: 'Kabir' }, img: 'img/a5.svg' }
-  ];
-
-  var SEED_POSTS = [
-    { id: 's1', user: 'mia', img: 'img/p1.svg', caption: { mr: 'सूर्यास्ताचा गोल्डन तास #सूर्यास्त #प्रवास', en: 'Golden hour hits different #sunset #travel' }, likes: 1284, comments: 128 },
-    { id: 's2', user: 'leo', img: 'img/p2.svg', caption: { mr: 'समुद्राचा आवाज #समुद्र', en: 'Ocean mood #sea' }, likes: 843, comments: 37 },
-    { id: 's3', user: 'zara', img: 'img/p3.svg', caption: { mr: 'हिरवाईत एक दिवस #निसर्ग', en: 'A day in the green #nature' }, likes: 612, comments: 24 },
-    { id: 's4', user: 'kabir', img: 'img/p4.svg', caption: { mr: 'रात्रीचं आकाश #तारे', en: 'Night sky #stars' }, likes: 977, comments: 51 },
-    { id: 's5', user: 'aarav', img: 'img/p5.svg', caption: { mr: 'रंगीत फुलं #फुलं', en: 'Colorful blooms #flowers' }, likes: 455, comments: 18 },
-    { id: 's6', user: 'mia', img: 'img/p6.svg', caption: { mr: 'डोंगरावरून सकाळ #ट्रेक', en: 'Morning from the hills #trek' }, likes: 720, comments: 29 }
-  ];
-
-  var SEED_REELS = [
-    {
-      id: 'r1', user: 'aria', displayName: { mr: 'आरिया', en: 'Aria' }, video: 'video/r1.mp4', poster: 'img/p2.svg',
-      caption: { mr: 'समुद्रकिनाऱ्यावर संध्याकाळ #गोल्डनआवर #प्रवास', en: 'Sunset hits different here #goldenhour #travel' },
-      audio: { mr: 'ओरिजिनल ऑडिओ · आरिया', en: 'Original audio · aria' },
-      likes: 12800, comments: 4216
-    },
-    {
-      id: 'r2', user: 'aria', displayName: { mr: 'आरिया', en: 'Aria' }, video: 'video/r2.mp4', poster: 'img/p1.svg',
-      caption: { mr: 'सकाळची पहिली वेळ #सूर्योदय', en: 'First light of the morning #sunrise' },
-      audio: { mr: 'ओरिजिनल ऑडिओ · आरिया', en: 'Original audio · aria' },
-      likes: 8420, comments: 1903
-    }
-  ];
-
-  var HASHTAGS = [
-    { tag: '#goldenhour', count: '128k', img: 'img/p1.svg' },
-    { tag: '#novaart', count: '96k', img: 'img/p5.svg' },
-    { tag: '#travelindia', count: '74k', img: 'img/p2.svg' },
-    { tag: '#dailyvibes', count: '52k', img: 'img/p4.svg' }
-  ];
-
-  var SEED_THREADS = {
-    aarav: [
-      { me: false, text: { mr: 'तो रील भारी होता!', en: 'That reel was insane!' } },
-      { me: true, text: { mr: 'धन्यवाद भावा', en: 'Thanks bro' } },
-      { me: false, text: { mr: 'पुढचा कधी येणार?', en: 'When is the next one?' } }
-    ],
-    mia: [
-      { me: false, text: { mr: 'फोटो पाठवतेय का?', en: 'Sending the photos now...' } }
-    ],
-    leo: [
-      { me: false, text: { mr: 'उद्या शूट करूया का?', en: "Let's shoot tomorrow?" } }
-    ],
-    zara: [
-      { me: false, text: { mr: 'नवीन गाणं ऐकलंस का?', en: 'Heard the new song?' } }
-    ],
-    kabir: [
-      { me: true, text: { mr: 'भेटू ६ वाजता', en: 'See you at 6' } }
-    ]
-  };
-
-  var SEED_CHAT_META = {
-    aarav: { time: { mr: '२ मि', en: '2m' }, unread: 2 },
-    mia: { time: { mr: '१८ मि', en: '18m' }, unread: 0 },
-    leo: { time: { mr: '१ तास', en: '1h' }, unread: 0 },
-    zara: { time: { mr: '३ तास', en: '3h' }, unread: 0 },
-    kabir: { time: { mr: 'काल', en: 'Yesterday' }, unread: 1 }
-  };
-
   // ---------------- accounts & data ----------------
   function users() { return LS.get('users', {}); }
   function saveUsers(u) { LS.set('users', u); }
@@ -359,37 +99,66 @@
     return us[s.username] || null;
   }
   function userPosts() { return LS.get('posts', []); }
+  function userReels() { return LS.get('reels', []); }
+  function userStories(username) {
+    var all = LS.get('stories', []);
+    return all.filter(function (s) { return s.username === username; });
+  }
   function allPosts() {
     var mine = userPosts().map(function (p) {
       return {
         id: p.id, user: p.username, username: p.username, mediaKey: p.mediaKey, kind: p.kind,
-        caption: p.caption || '', likes: p.likes || 0, comments: p.comments || 0, isUser: true
+        caption: p.caption || '', likes: p.likes || 0, comments: p.comments || 0, ts: p.ts || 0, isUser: true
       };
     });
-    return mine.slice().reverse().concat(SEED_POSTS);
+    return mine.slice().reverse();
   }
-  function userReels() { return LS.get('reels', []); }
   function allReels() {
-    var mine = userReels().map(function (r) {
-      return {
+    var list = [];
+    userReels().forEach(function (r) {
+      list.push({
         id: r.id, user: r.username, username: r.username, displayName: r.username, mediaKey: r.mediaKey,
         kind: 'video', caption: r.caption || '', audio: { mr: 'ओरिजिनल ऑडिओ', en: 'Original audio' },
-        likes: r.likes || 0, comments: r.comments || 0, isUser: true
-      };
+        likes: r.likes || 0, comments: r.comments || 0, ts: r.ts || 0
+      });
     });
-    return SEED_REELS.concat(mine.slice().reverse());
+    userPosts().forEach(function (p) {
+      if (p.kind === 'video') {
+        list.push({
+          id: p.id, user: p.username, username: p.username, displayName: p.username, mediaKey: p.mediaKey,
+          kind: 'video', caption: p.caption || '', audio: { mr: 'ओरिजिनल ऑडिओ', en: 'Original audio' },
+          likes: p.likes || 0, comments: p.comments || 0, ts: p.ts || 0
+        });
+      }
+    });
+    list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    return list;
+  }
+  function allFeed() {
+    var items = [];
+    userPosts().forEach(function (p) {
+      items.push({
+        id: p.id, user: p.username, username: p.username, mediaKey: p.mediaKey, kind: p.kind,
+        caption: p.caption || '', likes: p.likes || 0, comments: p.comments || 0, ts: p.ts || 0, isReel: false
+      });
+    });
+    userReels().forEach(function (r) {
+      items.push({
+        id: r.id, user: r.username, username: r.username, mediaKey: r.mediaKey, kind: 'video',
+        caption: r.caption || '', likes: r.likes || 0, comments: r.comments || 0, ts: r.ts || 0, isReel: true
+      });
+    });
+    items.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    return items;
+  }
+  function userContent(username) {
+    return allFeed().filter(function (it) { return it.username === username; });
   }
   function followingSet() { return LS.get('following', []); }
 
   function personInfo(username) {
-    for (var i = 0; i < SEED_USERS.length; i++) {
-      if (SEED_USERS[i].username === username) {
-        return { username: username, name: L(SEED_USERS[i].name), img: SEED_USERS[i].img };
-      }
-    }
     var us = users();
     if (us[username]) return { username: username, name: us[username].name || username, img: us[username].img || null };
-    if (username === 'aria') return { username: 'aria', name: lang === 'mr' ? 'आरिया' : 'Aria', img: 'img/a2.svg' };
     return { username: username, name: username, img: null };
   }
 
@@ -399,30 +168,13 @@
     return '<span class="avatar ' + (cls || '') + '">' + esc(String(nm).trim().charAt(0).toUpperCase()) + '</span>';
   }
 
-  function initChats() {
-    var threads = LS.get('threads', null);
-    if (!threads) {
-      threads = {};
-      SEED_USERS.forEach(function (u) {
-        threads[u.username] = (SEED_THREADS[u.username] || []).map(function (m) { return { me: !!m.me, text: m.text }; });
-      });
-      LS.set('threads', threads);
-    }
-    return threads;
-  }
-  function initUnread() {
-    var un = LS.get('unread', null);
-    if (!un) {
-      un = {};
-      SEED_USERS.forEach(function (u) { un[u.username] = (SEED_CHAT_META[u.username] || {}).unread || 0; });
-      LS.set('unread', un);
-    }
-    return un;
-  }
+  function initChats() { return LS.get('threads', {}); }
+  function initUnread() { return LS.get('unread', {}); }
 
   // ---------------- media (IndexedDB) ----------------
   var memMedia = {};
   var mediaUrls = {};
+  var pendingCapture = null;
   var IDB = (function () {
     var dbp = null;
     function open() {
@@ -467,6 +219,7 @@
     var els = $$('[data-media]');
     els.forEach(function (el) {
       var key = el.getAttribute('data-media');
+      if (!key) return;
       var p;
       if (mediaUrls[key]) p = Promise.resolve(mediaUrls[key]);
       else p = IDB.get(key).then(function (blob) {
@@ -483,6 +236,33 @@
         }
       }).catch(function () {});
     });
+  }
+
+  // ---------------- uploads ----------------
+  function fileKind(f) {
+    if (!f) return null;
+    var ty = String(f.type || '').toLowerCase();
+    var nm = String(f.name || '').toLowerCase();
+    if (ty.indexOf('video') === 0 || /\.(mp4|webm|mov|m4v|3gp|mkv|avi)$/.test(nm)) return 'video';
+    if (ty.indexOf('image') === 0 || /\.(jpe?g|png|gif|webp|bmp|heic|heif)$/.test(nm)) return 'image';
+    return null;
+  }
+  function acceptPickedFile(f, defaultMode) {
+    if (!f) return false;
+    var kind = fileKind(f);
+    if (!kind) { toast(t('unsupportedFile')); return false; }
+    if (f.size > MAX_UPLOAD) {
+      toast(kind === 'video' ? t('videoTooBig') : t('fileTooBig'));
+      return false;
+    }
+    if (pendingCapture && pendingCapture.url) { try { URL.revokeObjectURL(pendingCapture.url); } catch (e) {} }
+    pendingCapture = {
+      blob: f, kind: kind,
+      mode: defaultMode || (kind === 'video' ? 'reel' : 'post'),
+      url: URL.createObjectURL(f)
+    };
+    go('#/create');
+    return true;
   }
 
   // ---------------- theme & language ----------------
@@ -573,12 +353,12 @@
     var media;
     if (p.mediaKey) {
       media = p.kind === 'video'
-        ? '<video data-media="' + p.mediaKey + '" muted loop playsinline preload="metadata"></video>'
+        ? '<video data-media="' + p.mediaKey + '" muted playsinline preload="metadata"></video>'
         : '<img data-media="' + p.mediaKey + '" alt="">';
     } else {
-      media = '<img src="' + p.img + '" alt="">';
+      media = '<span class="post-ph">' + I.image + '</span>';
     }
-    var name = p.username ? '@' + p.username : '@' + p.user;
+    var name = '@' + (p.username || p.user || '');
     return '<button class="post-card" data-post="' + p.id + '">' + media +
       '<span class="post-grad"></span>' +
       '<span class="post-meta"><span class="post-user">' + esc(name) + '</span>' +
@@ -752,24 +532,43 @@
     var me = cu();
     if (!me) { go('#/login'); return; }
     var app = $('#app');
-    var posts = allPosts();
+    var feed = allFeed();
+    var myStories = userStories(me.username);
+    var lastStory = myStories.length ? myStories[myStories.length - 1] : null;
 
-    var stories = '<div class="stories">' +
-      '<button class="story" data-nav="#/camera">' +
-      '<span class="story-ring"><span class="avatar" style="width:100%;height:100%;border:2.5px solid var(--bg)">' + esc(String(me.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
-      '<span class="story-plus">+</span></span>' +
-      '<span class="story-label">' + esc(t('yourStory')) + '</span></button>';
-    SEED_USERS.forEach(function (u, i) {
-      stories += '<button class="story" data-story="' + u.username + '">' +
-        '<span class="story-ring"><img src="' + u.img + '" alt=""></span>' +
-        '<span class="story-label">' + esc(L(u.name)) + '</span></button>';
-    });
+    var stories = '<div class="stories">';
+    if (lastStory) {
+      stories += '<button class="story" data-story="me">' +
+        '<span class="story-ring">' + (lastStory.kind === 'video'
+          ? '<video data-media="' + lastStory.mediaKey + '" muted playsinline></video>'
+          : '<img data-media="' + lastStory.mediaKey + '" alt="">') +
+        '</span><span class="story-label">' + esc(t('yourStory')) + '</span></button>';
+    } else {
+      stories += '<button class="story" data-nav="#/camera">' +
+        '<span class="story-ring"><span class="avatar" style="width:100%;height:100%;border:2.5px solid var(--bg)">' + esc(String(me.name || '?').trim().charAt(0).toUpperCase()) + '</span>' +
+        '<span class="story-plus">+</span></span>' +
+        '<span class="story-label">' + esc(t('yourStory')) + '</span></button>';
+    }
     stories += '</div>';
+
+    var feedHtml;
+    if (feed.length) {
+      feedHtml = '<div class="section-head"><h3>' + esc(t('forYou')) + '</h3><button data-nav="#/reels">' + esc(t('seeAll')) + '</button></div>' +
+        '<div class="post-grid">' + feed.map(postCard).join('') + '</div>';
+    } else {
+      feedHtml = '<div class="empty">' +
+        '<div class="empty-icon">' + I.image + '</div>' +
+        '<h4>' + esc(t('feedEmpty')) + '</h4>' +
+        '<p>' + esc(t('feedEmptySub')) + '</p>' +
+        '<button class="btn-grad" id="home-empty-upload">' + I.upload + ' ' + esc(t('uploadBtn')) + '</button>' +
+        '</div>';
+    }
 
     app.innerHTML =
       '<header class="topbar">' +
       '<img class="topbar-logo" src="img/logo.svg" alt="Nova">' +
       '<div class="topbar-actions">' +
+      '<button class="icon-btn" data-nav="#/live" title="' + esc(t('liveTitle')) + '"><span class="live-dot"></span></button>' +
       '<button class="icon-btn" data-nav="#/chat" title="' + esc(t('messages')) + '">' + I.chat + '</button>' +
       '<button class="icon-btn" data-nav="#/camera" title="' + esc(t('camera')) + '">' + I.plus + '</button>' +
       '<button class="icon-btn" data-nav="#/settings" title="' + esc(t('settings')) + '">' + I.menu + '</button>' +
@@ -781,16 +580,42 @@
       '<div class="hero-sub">' + esc(t('heroSub')) + '</div>' +
       '<button class="hero-btn" data-nav="#/search">' + esc(t('explore')) + '</button>' +
       '</section>' +
-      '<div class="section-head"><h3>' + esc(t('forYou')) + '</h3><button data-nav="#/reels">' + esc(t('seeAll')) + '</button></div>' +
-      '<div class="post-grid">' + posts.map(postCard).join('') + '</div>' +
+      '<section class="upload-card">' +
+      '<div class="upload-txt"><div class="upload-title">' + esc(t('uploadTitle')) + '</div><div class="upload-sub">' + esc(t('uploadSub')) + '</div></div>' +
+      '<div class="upload-actions">' +
+      '<button class="btn-grad" id="home-upload-btn">' + I.upload + ' <span>' + esc(t('uploadBtn')) + '</span></button>' +
+      '<button class="btn-outline" data-nav="#/camera">' + I.plus + ' <span>' + esc(t('cameraBtn')) + '</span></button>' +
+      '</div>' +
+      '<input type="file" id="home-file" accept="image/*,video/*" style="display:none">' +
+      '</section>' +
+      feedHtml +
       '</main>' +
       bottomNav('home');
+
+    var fileInput = $('#home-file');
+    function openPicker() {
+      if (!fileInput) return;
+      fileInput.value = '';
+      fileInput.click();
+    }
+    var upBtn = $('#home-upload-btn');
+    if (upBtn) upBtn.addEventListener('click', openPicker);
+    var emptyBtn = $('#home-empty-upload');
+    if (emptyBtn) emptyBtn.addEventListener('click', openPicker);
+    if (fileInput) {
+      fileInput.addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) acceptPickedFile(f, null);
+      });
+    }
   }
 
   // ---------------- search ----------------
   function renderSearch() {
+    var me = cu();
+    if (!me) { go('#/login'); return; }
     var app = $('#app');
-    var followSet = followingSet();
     app.innerHTML =
       '<header class="topbar">' +
       '<h2 class="topbar-title">' + esc(t('search')) + '</h2>' +
@@ -800,61 +625,63 @@
       '<div class="search-bar">' + I.search + '<input id="search-input" placeholder="' + esc(t('searchPlaceholder')) + '" autocomplete="off" autocapitalize="none"></div>' +
       '<div class="chips" id="search-chips">' +
       '<button class="chip active" data-chip="all">' + esc(t('chipAll')) + '</button>' +
-      '<button class="chip" data-chip="people">' + esc(t('chipPeople')) + '</button>' +
+      '<button class="chip" data-chip="posts">' + esc(t('chipPosts')) + '</button>' +
       '<button class="chip" data-chip="reels">' + esc(t('chipReels')) + '</button>' +
-      '<button class="chip" data-chip="places">' + esc(t('chipPlaces')) + '</button>' +
-      '<button class="chip" data-chip="sounds">' + esc(t('chipSounds')) + '</button>' +
       '</div>' +
-      '<div id="sec-trending">' +
-      '<div class="section-head"><h3>' + esc(t('trending')) + '</h3></div>' +
-      HASHTAGS.map(function (h) {
-        return '<div class="trend-row" data-hash="' + h.tag + '">' +
-          '<img class="trend-thumb" src="' + h.img + '" alt="">' +
-          '<div class="trend-info"><div class="trend-tag">' + esc(h.tag) + '</div><div class="trend-count">' + esc(t('postCount', { n: h.count })) + '</div></div>' +
-          '<span class="trend-arrow">' + I.arrowUpRight + '</span></div>';
-      }).join('') +
-      '</div>' +
-      '<div id="sec-people">' +
-      '<div class="section-head"><h3>' + esc(t('peopleYouMayLike')) + '</h3></div>' +
-      '<div class="people-strip">' +
-      SEED_USERS.map(function (u) {
-        var on = followSet.indexOf(u.username) >= 0;
-        return '<div class="person-chip">' +
-          avatarHtml({ name: L(u.name), img: u.img }, '') +
-          '<div class="person-name" style="font-size:12px">' + esc(L(u.name)) + '</div>' +
-          '<button class="follow-btn ' + (on ? 'following' : '') + '" data-follow="' + u.username + '">' + esc(on ? t('following') : t('follow')) + '</button>' +
-          '</div>';
-      }).join('') +
-      '</div></div>' +
-      '<div id="sec-explore">' +
-      '<div class="section-head"><h3>' + esc(t('forYou')) + '</h3></div>' +
-      '<div class="post-grid">' + allPosts().slice(0, 6).map(postCard).join('') + '</div>' +
-      '</div>' +
-      '<div id="chip-note" class="person-sub hidden" style="padding:24px 16px;text-align:center">' + esc(t('comingSoon')) + '</div>' +
+      '<div id="search-body"></div>' +
       '</main>' +
       bottomNav('search');
 
+    var state = { chip: 'all', q: '' };
+
+    function draw() {
+      var body = $('#search-body');
+      if (!body) return;
+      var everything = allFeed();
+      if (!everything.length) {
+        body.innerHTML = '<div class="empty">' +
+          '<div class="empty-icon">' + I.search + '</div>' +
+          '<h4>' + esc(t('searchEmpty')) + '</h4>' +
+          '<p>' + esc(t('searchEmptySub')) + '</p>' +
+          '<button class="btn-grad" data-nav="#/home">' + esc(t('goHome')) + '</button>' +
+          '</div>';
+        return;
+      }
+      var q = state.q.trim().toLowerCase().replace(/^#/, '');
+      var list = everything.filter(function (it) {
+        if (state.chip === 'posts' && it.kind !== 'image') return false;
+        if (state.chip === 'reels' && it.kind !== 'video') return false;
+        if (!q) return true;
+        var cap = String(it.caption || '').toLowerCase();
+        var un = String(it.username || '').toLowerCase();
+        return cap.indexOf(q) >= 0 || un.indexOf(q) >= 0;
+      });
+      if (!list.length) {
+        body.innerHTML = '<div class="empty">' +
+          '<div class="empty-icon">' + I.search + '</div>' +
+          '<h4>' + esc(t('noResults')) + '</h4>' +
+          '<p>' + esc(t('noResultsSub')) + '</p>' +
+          '</div>';
+        return;
+      }
+      body.innerHTML = '<div class="post-grid" style="padding-top:6px">' + list.map(postCard).join('') + '</div>';
+      hydrateMedia();
+    }
+
     var input = $('#search-input');
     input.addEventListener('input', function () {
-      var q = input.value.trim().toLowerCase();
-      $$('.trend-row').forEach(function (row) {
-        row.style.display = (!q || row.getAttribute('data-hash').toLowerCase().indexOf(q) >= 0) ? '' : 'none';
-      });
-      $$('.person-chip').forEach(function (chip) {
-        chip.style.display = (!q || chip.textContent.toLowerCase().indexOf(q) >= 0) ? '' : 'none';
-      });
+      state.q = input.value || '';
+      draw();
     });
     $('#search-chips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip');
       if (!b) return;
       $$('.chip').forEach(function (c) { c.classList.remove('active'); });
       b.classList.add('active');
-      var k = b.getAttribute('data-chip');
-      $('#sec-trending').classList.toggle('hidden', k !== 'all');
-      $('#sec-people').classList.toggle('hidden', k !== 'all' && k !== 'people');
-      $('#sec-explore').classList.toggle('hidden', k !== 'all');
-      $('#chip-note').classList.toggle('hidden', k === 'all' || k === 'people');
+      state.chip = b.getAttribute('data-chip');
+      draw();
     });
+    draw();
   }
 
   // ---------------- chat ----------------
@@ -862,34 +689,35 @@
     var app = $('#app');
     var threads = initChats();
     var unread = initUnread();
+    var keys = Object.keys(threads).filter(function (k) { return threads[k] && threads[k].length; });
+    var body;
+    if (!keys.length) {
+      body = '<div class="empty">' +
+        '<div class="empty-icon">' + I.chat + '</div>' +
+        '<h4>' + esc(t('noChats')) + '</h4>' +
+        '<p>' + esc(t('noChatsSub')) + '</p>' +
+        '</div>';
+    } else {
+      body = keys.map(function (u) {
+        var msgs = threads[u] || [];
+        var last = msgs.length ? msgs[msgs.length - 1] : null;
+        var lastTxt = last ? (last.me ? t('you') + ': ' : '') + L(last.text) : '';
+        var info = personInfo(u);
+        var un = unread[u] || 0;
+        return '<button class="chat-row" data-nav="#/thread/' + esc(u) + '">' +
+          '<span class="chat-avatar-wrap">' + avatarHtml(info, '') + '</span>' +
+          '<span class="chat-main"><span class="chat-name" style="display:block">' + esc(info.name) + '</span>' +
+          '<span class="chat-last" style="display:block">' + esc(lastTxt) + '</span></span>' +
+          '<span class="chat-side">' + (un > 0 ? '<span class="chat-unread">' + un + '</span>' : '') + '</span>' +
+          '</button>';
+      }).join('');
+    }
     app.innerHTML =
       '<header class="topbar">' +
       '<h2 class="topbar-title">' + esc(t('messagesTitle')) + '</h2>' +
       '<div class="topbar-actions"><button class="icon-btn" data-nav="#/settings">' + I.menu + '</button></div>' +
       '</header>' +
-      '<main class="screen">' +
-      '<div class="stories" style="padding-top:10px">' +
-      SEED_USERS.map(function (u) {
-        return '<button class="story" data-nav="#/thread/' + u.username + '">' +
-          '<span class="story-ring seen"><img src="' + u.img + '" alt=""></span>' +
-          '<span class="story-label">' + esc(L(u.name)) + '</span></button>';
-      }).join('') +
-      '</div>' +
-      SEED_USERS.map(function (u) {
-        var msgs = threads[u.username] || [];
-        var last = msgs.length ? msgs[msgs.length - 1] : null;
-        var lastTxt = last ? (last.me ? t('you') + ': ' : '') + L(last.text) : '';
-        var meta = SEED_CHAT_META[u.username] || {};
-        var un = unread[u.username] || 0;
-        return '<button class="chat-row" data-nav="#/thread/' + u.username + '">' +
-          '<span class="chat-avatar-wrap">' + avatarHtml({ name: L(u.name), img: u.img }, '') + '<span class="chat-dot"></span></span>' +
-          '<span class="chat-main"><span class="chat-name" style="display:block">' + esc(L(u.name)) + '</span>' +
-          '<span class="chat-last" style="display:block">' + esc(lastTxt) + '</span></span>' +
-          '<span class="chat-side"><span class="chat-time">' + esc(L(meta.time || '')) + '</span>' +
-          (un > 0 ? '<span class="chat-unread">' + un + '</span>' : '') + '</span>' +
-          '</button>';
-      }).join('') +
-      '</main>' +
+      '<main class="screen">' + body + '</main>' +
       bottomNav('chat');
   }
 
@@ -903,8 +731,8 @@
     app.innerHTML =
       '<header class="subbar">' +
       '<button class="icon-btn" data-nav="#/chat">' + I.back + '</button>' +
-      avatarHtml(info, 'sm') +
-      '<div><div class="person-name">' + esc(info.name) + '</div><div class="person-sub">@' + esc(username) + '</div></div>' +
+      '<button class="subbar-user" data-user="' + esc(username) + '">' + avatarHtml(info, 'sm') +
+      '<span><span class="person-name" style="display:block">' + esc(info.name) + '</span><span class="person-sub" style="display:block">@' + esc(username) + '</span></span></button>' +
       '</header>' +
       '<main class="screen" id="th-screen"><div class="thread" id="th-list">' +
       msgs.map(bubbleHtml).join('') +
