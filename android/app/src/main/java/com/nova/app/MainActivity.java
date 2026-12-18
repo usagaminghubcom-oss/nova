@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
 
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int PERMISSIONS_REQUEST = 1002;
-    private static final String APP_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+    private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -111,17 +111,29 @@ public class MainActivity extends Activity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                String type = "*/*";
+
+                // Accept every type the page asks for, e.g. "image/*,video/*".
+                List<String> mimes = new ArrayList<>();
                 String[] accept = params.getAcceptTypes();
                 if (accept != null) {
                     for (String a : accept) {
-                        if (a != null && !a.isEmpty()) {
-                            if (a.contains("/")) {
-                                type = a.substring(0, a.indexOf('/') + 1) + "*";
+                        if (a == null) {
+                            continue;
+                        }
+                        for (String part : a.split(",")) {
+                            String m = part.trim().toLowerCase();
+                            if (!m.isEmpty() && !mimes.contains(m)) {
+                                mimes.add(m);
                             }
-                            break;
                         }
                     }
+                }
+                String type = "*/*";
+                if (mimes.size() == 1) {
+                    type = mimes.get(0);
+                } else if (mimes.size() > 1) {
+                    type = "*/*";
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[0]));
                 }
                 intent.setType(type);
                 if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
