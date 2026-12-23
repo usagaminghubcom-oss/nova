@@ -747,7 +747,9 @@
       '<main class="screen"><div style="text-align:center;padding:26px 20px 8px"><img src="img/logo.svg" alt="Nova" style="width:150px;border-radius:10px"></div>' +
       '<div class="help-box" style="text-align:center">' +
       body.map(function (p, i) { return '<p' + (i === 0 ? ' style="font-weight:700"' : '') + '>' + esc(p) + '</p>'; }).join('') +
-      '</div></main>';
+      '</div>' +
+      '<div class="help-box" style="text-align:center"><a href="https://usagaminghubcom-oss.github.io/tukaram-gatha/" style="font-weight:700">' + (lang === 'mr' ? 'तुकाराम महाराज गाथा' : 'Tukaram Maharaj Gatha') + '</a></div>' +
+      '</main>';
   }
 
   // ---------------- router ----------------
