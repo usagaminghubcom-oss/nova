@@ -1,0 +1,41 @@
+name: Add Gatha link to About page
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch web/js/pages.js
+        run: |
+          python3 - <<'PY'
+          p = 'web/js/pages.js'
+          s = open(p, encoding='utf-8').read()
+          old = """      body.map(function (p, i) { return '<p' + (i === 0 ? ' style=\"font-weight:700\"' : '') + '>' + esc(p) + '</p>'; }).join('') +
+                '</div></main>';"""
+          new = """      body.map(function (p, i) { return '<p' + (i === 0 ? ' style=\"font-weight:700\"' : '') + '>' + esc(p) + '</p>'; }).join('') +
+                '</div>' +
+                '<div class=\"help-box\" style=\"text-align:center\"><a href=\"https://usagaminghubcom-oss.github.io/tukaram-gatha/\" style=\"font-weight:700\">' + (lang === 'mr' ? 'तुकाराम महाराज गाथा' : 'Tukaram Maharaj Gatha') + '</a></div>' +
+                '</main>';"""
+          if 'tukaram-gatha' in s:
+              print('link already present')
+          elif old in s:
+              s = s.replace(old, new, 1)
+              open(p, 'w', encoding='utf-8').write(s)
+              print('patched')
+          else:
+              raise SystemExit('about block not found')
+          PY
+      - name: Commit
+        run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "usagaminghubcom-oss"
+          git config user.email "usagaminghub.com@gmail.com"
+          git add web/js/pages.js
+          git commit -m "About page: link to Tukaram Maharaj Gatha site"
+          git push
